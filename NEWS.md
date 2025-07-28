@@ -1,3 +1,15 @@
+# semtree 0.9.22 (2025)
+
+- added multivariate density to evaluate loglikelihood of lavaan models (thanks to Yves Rosseel for support). New option in semtree.control allows to choose between different approaches for lavaan models. New default ist multivariate normal computation for lavaan models as it fixes bug with likelihood evaluation when the number of cases is small
+- now shipping a preliminary boruta implementation
+
+# semtree 0.9.21 (2024)
+
+- added merge functions for varimp objects
+- fixed error in to.table() which convert everything to strings
+- fixed issue in OpenMx models with unnamed parameters in matrices
+- fixed a bug in toLatex() of trees, where edge labels were undefined
+
 # semtree 0.9.20 (2024)
 
 - added an error handler for score-based tests when the vcov matrix cannot be computed (e.g., models with Heywood cases)

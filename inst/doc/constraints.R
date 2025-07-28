@@ -1,4 +1,4 @@
-## ---- include = FALSE---------------------------------------------------------
+## ----include = FALSE----------------------------------------------------------
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>"
@@ -9,13 +9,13 @@ library(semtree)
 library(MASS)
 
 ## ----eval=FALSE, message=FALSE, warning=FALSE, results="hide"-----------------
-#  library(semtree)
-#  
-#  cnst <- semtree.constraints(local.invariance=NULL,
-#  global.invariance=NULL,
-#  focus.parameters=NULL)
-#  
-#  semtree(model.x, data=df, constraints=cnst)
+# library(semtree)
+# 
+# cnst <- semtree.constraints(local.invariance=NULL,
+# global.invariance=NULL,
+# focus.parameters=NULL)
+# 
+# semtree(model.x, data=df, constraints=cnst)
 
 ## ----difsim-------------------------------------------------------------------
 N <- 2000

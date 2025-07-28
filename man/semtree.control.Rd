@@ -3,11 +3,12 @@
 \name{semtree.control}
 \alias{semtree.control}
 \alias{print.semtree.control}
+\alias{semtree_control}
 \title{SEM Tree Control Object}
 \usage{
 semtree.control(
   method = c("naive", "score", "fair", "fair3"),
-  min.N = 20,
+  min.N = NULL,
   max.depth = NA,
   alpha = 0.05,
   alpha.invariance = NA,
@@ -23,7 +24,7 @@ semtree.control(
   report.level = 0,
   exclude.code = NA,
   linear = TRUE,
-  min.bucket = 10,
+  min.bucket = NULL,
   naive.bonferroni.type = 0,
   missing = "ignore",
   use.maxlm = FALSE,
@@ -31,7 +32,8 @@ semtree.control(
   strucchange.to = NULL,
   strucchange.nrep = 50000,
   refit = TRUE,
-  ctsem_sd = FALSE
+  ctsem_sd = FALSE,
+  loglik = c("default", "model", "mvn")
 )
 }
 \arguments{
@@ -117,6 +119,13 @@ provided to \code{\link{semtree}}.}
 
 \item{ctsem_sd}{If FALSE (default) no standard errors of CT model parameters
 are computed. Requesting standard errors increases runtime.}
+
+\item{loglik}{Character. Algorithm to compute log likelihood. The 'default' algorithm 
+depends on the chosen SEM package. It is 'mvn' for lavaan and 'model' for all
+other packages. 'model'refers to a model-based computation. 
+This is preferable because it is more general. As an alternative, 'mvn' computes 
+the log likelihood based on the
+multivariate normal density and the model-implied mean and covariance matrix.}
 }
 \value{
 A control object containing a list of the above parameters.

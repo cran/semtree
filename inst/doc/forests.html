@@ -12,7 +12,7 @@
 
 <meta name="author" content="Andreas Brandmaier" />
 
-<meta name="date" content="2024-04-08" />
+<meta name="date" content="2025-07-28" />
 
 <title>SEM Forests</title>
 
@@ -340,7 +340,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <h1 class="title toc-ignore">SEM Forests</h1>
 <h4 class="author">Andreas Brandmaier</h4>
-<h4 class="date">2024-04-08</h4>
+<h4 class="date">2025-07-28</h4>
 
 
 
@@ -358,9 +358,10 @@ Cognition Laboratory at Northwestern University to study affect
 dimensionality and the relationship to various personality
 dimensions.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(psychTools)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">data</span>(affect)</span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(affect))</span></code></pre></div>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#&gt; Warning: Paket &#39;psychTools&#39; wurde unter R Version 4.4.3 erstellt</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">data</span>(affect)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(affect))</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
 <col width="5%" />
@@ -596,10 +597,10 @@ sample:</p>
 <span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt; RMSEA:  0  [95% CI (NA, NA)]</span></span>
 <span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt; Prob(RMSEA &lt;= 0.05): NA</span></span>
 <span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt; To get additional fit indices, see help(mxRefModels)</span></span>
-<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; timestamp: 2024-04-08 14:03:39 </span></span>
-<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt; Wall clock time: 0.03678489 secs </span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; timestamp: 2025-07-28 10:44:17 </span></span>
+<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt; Wall clock time: 0.01666307 secs </span></span>
 <span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt; optimizer:  SLSQP </span></span>
-<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt; OpenMx version number: 2.21.1 </span></span>
+<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt; OpenMx version number: 2.21.13 </span></span>
 <span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt; Need help?  See help(mxSummary)</span></span></code></pre></div>
 </div>
 <div id="forest" class="section level2">
@@ -622,7 +623,7 @@ the trees.</p>
 <span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; ● Splitting Method: fair</span></span>
 <span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; ● Alpha Level: 1</span></span>
 <span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; ● Bonferroni Correction:FALSE</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; ● Minimum Number of Cases: 20</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; ● Minimum Number of Cases: NULL</span></span>
 <span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; ● Maximum Tree Depth: NA</span></span>
 <span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; ● Number of CV Folds: 5</span></span>
 <span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; ● Exclude Heywood Cases: FALSE</span></span>
@@ -648,7 +649,7 @@ some time.</p>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;     Study      Film       NA2       PA2       TA2    state1 </span></span>
 <span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;  7.746036 11.281160 27.829022 28.542936 67.803211 99.084569</span></span>
 <span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="fu">plot</span>(vim)</span></code></pre></div>
-<p><img src="data:image/png;base64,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" /><!-- --></p>
+<p><img src="data:image/png;base64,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" /><!-- --></p>
 <p>From this, we can learn that variables such as <code>NA2</code>
 representing negative affect (after the movie), <code>TA2</code>
 representing tense arousal (after the movie), and <code>state1</code>

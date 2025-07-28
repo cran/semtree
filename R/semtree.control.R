@@ -75,6 +75,12 @@
 #' provided to \code{\link{semtree}}.
 #' @param ctsem_sd If FALSE (default) no standard errors of CT model parameters
 #' are computed. Requesting standard errors increases runtime. 
+#' @param loglik  Character. Algorithm to compute log likelihood. The 'default' algorithm 
+#' depends on the chosen SEM package. It is 'mvn' for lavaan and 'model' for all
+#' other packages. 'model'refers to a model-based computation. 
+#' This is preferable because it is more general. As an alternative, 'mvn' computes 
+#' the log likelihood based on the
+#' multivariate normal density and the model-implied mean and covariance matrix.
 #' @return A control object containing a list of the above parameters.
 #' @author Andreas M. Brandmaier, John J. Prindle, Manuel Arnold
 #' @seealso \code{\link{semtree}}
@@ -100,7 +106,7 @@
 #' @export
 semtree.control <-
   function(method = c("naive","score","fair","fair3"),
-           min.N = 20,
+           min.N = NULL,
            max.depth = NA,
            alpha = .05,
            alpha.invariance = NA,
@@ -119,7 +125,7 @@ semtree.control <-
            #                   ordinal = 'maxLMo', # and maxLM are available
            #                   metric = 'maxLM'),
            linear = TRUE,
-           min.bucket = 10,
+           min.bucket = NULL,
            naive.bonferroni.type = 0,
            missing = 'ignore',
            use.maxlm = FALSE,
@@ -127,7 +133,8 @@ semtree.control <-
            strucchange.to = NULL,
            strucchange.nrep = 50000,
            refit = TRUE,
-           ctsem_sd = FALSE)
+           ctsem_sd = FALSE,
+           loglik = c("default", "model", "mvn"))
   {
     options <- list()
     # verbose output during generation of SEMTree
@@ -193,14 +200,13 @@ semtree.control <-
     options$refit <- refit
     # should standard errors of CT models be computed? Increases runtime.
     options$ctsem_sd <- ctsem_sd
-    
+    # algorithm to compute log likelihood
+    options$loglik <- match.arg(loglik)
     
     class(options) <- "semtree.control"
     
     return(options)
   }
-
-
 
 #' @export
 semtree_control <- function(...) {

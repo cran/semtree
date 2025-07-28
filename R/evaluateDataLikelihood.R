@@ -6,21 +6,30 @@
 #' \code{\link{proximity}} aggregate functions.
 #' 
 #' 
-#' @param model A \code{\link{OpenMx}} model as used in \code{\link{semtree}}
+#' @param model A model as used in \code{\link{semtree}}
 #' and \code{\link{semforest}}.
+#' 
 #' @param data Data set to apply to a fitted model.
 #' @param data_type Type of data ("raw", "cov", "cor")
+#' @param loglik Character. Either 'model' for model-based evaluation or 'mvn' for multivariate normal density.
+#'
 #' @return Returns a -2LL model fit for the model
 #' @author Andreas M. Brandmaier, John J. Prindle
 #' @seealso \code{\link{semtree}}, \code{\link{semforest}}
+#' 
 #' @references Brandmaier, A.M., Oertzen, T. v., McArdle, J.J., & Lindenberger,
 #' U. (2013). Structural equation model trees. \emph{Psychological Methods},
 #' 18(1), 71-86.
 
 evaluateDataLikelihood <-
-  function(model, data, data_type = "raw")
+  function(model, data, data_type = "raw", loglik=c("default", "model","mvn"))
   {
+    loglik = match.arg(loglik)
+    
     if (inherits(model, "MxModel") || inherits(model, "MxRAMModel")) {
+
+      if (loglik=="mvn") stop("Not implemented")
+      
       # this is to trick the strict CRAN check
       objective <- NULL
       #
@@ -84,6 +93,8 @@ evaluateDataLikelihood <-
       
     } else if (inherits(model, "ctsemFit")) {
       
+      if (loglik=="mvn") stop("Not implemented")
+      
       select_ctsem_data <- intersect(colnames(model$mxobj$data$observed),
                                      colnames(data))
       
@@ -113,38 +124,45 @@ evaluateDataLikelihood <-
       return(getLikelihood(model_up))
       
     } else if (inherits(model, "lavaan")) {
-      # replace data
-      #model <- mxAddNewModelData(model=model,data=data)
-      
-      # fix all parameters
-      #model@ParTable$free <- rep(0, length(model@ParTable$free))
-      
-      # rerun model
-      #modelrun <- try(suppressWarnings(
-      #  eval(parse(text=paste(model@Options$model.type,'(lavaan::parTable(model),data=data,missing=\'',
-      #                        model@Options$missing,'\')',sep="")))),silent=FALSE)
-      
+
       ll <- NA
       
-      tryCatch({
-        modelrun <- lavaan::lavaan(
-          lavaan::parTable(model),
-          data = data,
-          control = list(
-            optim.method = "none",
-            optim.force.converged = TRUE
+      if (loglik %in% c("mvn","default")) {
+     
+          # filter relevant variables
+          model_observed_names <- model@Data@ov.names[[1]]
+          data <- data[, model_observed_names]
+        
+          # compute likelihood based on multivariate normal density
+          # and model-impled mean and covariance matrix
+          implied <- lavaan::lavInspect(model, "implied")
+          Sigma <- implied$cov
+          mu <- implied$mean
+          ll<- -2*sum(lavaan_casewise_loglik_matrices(data, mu = mu, Sigma = Sigma ))
+        
+      } else {
+     
+        
+        tryCatch({
+          modelrun <- lavaan::lavaan(
+            lavaan::parTable(model),
+            data = data,
+            control = list(
+              optim.method = "none",
+              optim.force.converged = TRUE
+            )
           )
-        )
+          
+          # evaluate likelihood
+          ll <- -2 * as.numeric(lavaan::logLik(modelrun))
+        },error = function(e) {
+          ui_warn("Could not evaluate lavaan model likelihood. Lavaan had the following error:\n ",e)
+          
+        })
         
-        # evaluate likelihood
-        ll <- -2 * lavaan::logLik(modelrun)
-        
-      },error = function(e) {
-        ui_warn("Could not evaluate lavaan model likelihood. Lavaan had the following error:\n ",e)
-        
-      })
+      }
       
-      return(ll)
+      return(ll) 
       
     } else {
       stop(
