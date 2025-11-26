@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Andreas M. Brandmaier" />
+
+<meta name="date" content="2025-11-26" />
+
+<title>Multiple-Testing Corrections: Personality Structure in the spi Dataset</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Multiple-Testing Corrections: Personality
+Structure in the spi Dataset</h1>
+<h4 class="author">Andreas M. Brandmaier</h4>
+<h4 class="date">2025-11-26</h4>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>This vignette demonstrates the application of multiple-testing
+corrections in SEM trees. It shows this with a simple SEM tree based on
+two personality dimensions from the <code>spi</code> dataset included in
+the <code>psychTools</code> package. We will</p>
+<ol style="list-style-type: decimal">
+<li>compute two higher-order personality dimensions,</li>
+<li>specify a bivariate structural equation model in <code>OpenMx</code>
+that captures their variances and covariance,</li>
+<li>grow a SEM tree with demographic predictors, and</li>
+<li>illustrate the Bonferroni correction for multiple testing.</li>
+</ol>
+<p>First, we load the necessary packages:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(psychTools)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(psych)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; Attache Paket: &#39;psych&#39;</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; Die folgenden Objekte sind maskiert von &#39;package:ggplot2&#39;:</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co">#&gt;     %+%, alpha</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="co">#&gt; Das folgende Objekt ist maskiert &#39;package:OpenMx&#39;:</span></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co">#&gt;     tr</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="fu">library</span>(OpenMx)</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="fu">library</span>(semtree)</span></code></pre></div>
+</div>
+<div id="prepare-the-spi-data" class="section level2">
+<h2>Prepare the spi data</h2>
+<p>The <code>psychTools::spi</code> data frame contains a large set of
+personality items along with demographic variables such as age,
+education, and gender. The companion object <code>spi.keys</code> holds
+scoring keys that map items to broad personality dimensions. Using
+<code>psych::scoreFast()</code>, we can quickly compute scale scores
+while handling reverse-keyed items.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(spi)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">data</span>(spi.keys)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># score all available scales and extract two broad dimensions</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>spi_scored <span class="ot">&lt;-</span> <span class="fu">scoreFast</span>(<span class="at">keys =</span> spi.keys, <span class="at">items =</span> spi)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>selected_traits <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Agree-A&quot;</span>, <span class="st">&quot;Extra-A&quot;</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>trait_scores <span class="ot">&lt;-</span> spi_scored[, selected_traits, drop <span class="ot">=</span> <span class="cn">FALSE</span>]</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co"># potential predictors available in the dataset</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>candidate_covariates <span class="ot">&lt;-</span> <span class="fu">intersect</span>(<span class="fu">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;education&quot;</span>, <span class="st">&quot;gender&quot;</span>), <span class="fu">names</span>(spi))</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>spi_analysis <span class="ot">&lt;-</span> <span class="fu">cbind</span>(trait_scores, spi[, candidate_covariates, <span class="at">drop =</span> <span class="cn">FALSE</span>])</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a>spi_analysis <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(spi_analysis)</span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>selected_traits <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Agreeableness&quot;</span>, <span class="st">&quot;Extraversion&quot;</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="fu">names</span>(spi_analysis)[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="ot">&lt;-</span> selected_traits</span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co"># add some noise</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">104358</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>spi_analysis<span class="sc">$</span>noise1 <span class="ot">&lt;-</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">1</span>), <span class="fu">nrow</span>(spi_analysis), <span class="cn">TRUE</span>))</span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>spi_analysis<span class="sc">$</span>noise2 <span class="ot">&lt;-</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>), <span class="fu">nrow</span>(spi_analysis), <span class="cn">TRUE</span>))</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a>spi_analysis<span class="sc">$</span>noise3 <span class="ot">&lt;-</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>), <span class="fu">nrow</span>(spi_analysis), <span class="cn">TRUE</span>))</span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a>spi_analysis<span class="sc">$</span>noise4 <span class="ot">&lt;-</span> <span class="fu">ordered</span>(<span class="fu">sample</span>(<span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>), <span class="fu">nrow</span>(spi_analysis), <span class="cn">TRUE</span>))</span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>spi_analysis<span class="sc">$</span>education <span class="ot">&lt;-</span> <span class="fu">ordered</span>(spi_analysis<span class="sc">$</span>education)</span></code></pre></div>
+<p>The resulting <code>spi_analysis</code> data frame contains the two
+selected personality scales along with any demographic predictors that
+are present in the dataset. In addition, we simulate some uninformative
+<em>noise</em> predictors.</p>
+</div>
+<div id="specify-a-two-dimensional-openmx-model" class="section level2">
+<h2>Specify a two-dimensional OpenMx model</h2>
+<p>We now specify a concise bivariate SEM that estimates the means,
+variances, and covariance of the two personality dimensions.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>two_dim_model <span class="ot">&lt;-</span> <span class="fu">mxModel</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="st">&quot;TwoDimensions&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">&quot;RAM&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">manifestVars =</span> selected_traits,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="fu">mxData</span>(spi_analysis[, selected_traits, <span class="at">drop =</span> <span class="cn">FALSE</span>], <span class="at">type =</span> <span class="st">&quot;raw&quot;</span>),</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>  <span class="co"># freely estimate the variances and their covariance</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>  <span class="fu">mxPath</span>(</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>    <span class="at">from =</span> selected_traits,</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>    <span class="at">arrows =</span> <span class="dv">2</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>    <span class="at">connect =</span> <span class="st">&quot;unique.pairs&quot;</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>    <span class="at">free =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>    <span class="at">values =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.2</span>, <span class="dv">1</span>),</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;var_trait1&quot;</span>, <span class="st">&quot;cov_traits&quot;</span>, <span class="st">&quot;var_trait2&quot;</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>  ),</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>  <span class="co"># estimate manifest means</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>  <span class="fu">mxPath</span>(</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>    <span class="at">from =</span> <span class="st">&quot;one&quot;</span>,</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>    <span class="at">to =</span> selected_traits,</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>    <span class="at">arrows =</span> <span class="dv">1</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a>    <span class="at">free =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a>    <span class="at">values =</span> <span class="dv">0</span>,</span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a>    <span class="at">labels =</span> <span class="fu">paste0</span>(<span class="st">&quot;mean_&quot;</span>, selected_traits)</span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a>  )</span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a>)</span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a>two_dim_fit <span class="ot">&lt;-</span> <span class="fu">mxRun</span>(two_dim_model)</span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt; Running TwoDimensions with 5 parameters</span></span></code></pre></div>
+</div>
+<div id="grow-a-sem-tree" class="section level2">
+<h2>Grow a SEM tree</h2>
+<p>With the fitted model in place, we can grow a SEM tree to search for
+subgroups that differ in their personality means and covariance
+structure. Any columns in <code>spi_analysis</code> not used as manifest
+variables automatically serve as candidate splitting variables.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>spi_tree <span class="ot">&lt;-</span> <span class="fu">semtree</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">model =</span> two_dim_fit,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">data =</span> spi_analysis,</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">semtree_control</span>(<span class="at">method=</span><span class="st">&quot;score&quot;</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>)</span></code></pre></div>
+<p>The resulting tree captures how demographic variables partition the
+sample into groups with distinct estimates for the two personality
+dimensions.</p>
+</div>
+<div id="applying-the-bonferroni-correction" class="section level2">
+<h2>Applying the Bonferroni correction</h2>
+<p>To adjust for the inflated Type I error rate that arises from testing
+multiple candidate split variables, enable the Bonferroni correction in
+the control settings. This reduces the per-test significance
+threshold.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>bonf_ctrl <span class="ot">&lt;-</span> <span class="fu">semtree.control</span>(<span class="at">bonferroni =</span> <span class="cn">TRUE</span>, </span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>                             <span class="at">alpha =</span> <span class="fl">0.05</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>                             <span class="at">method =</span> <span class="st">&quot;score&quot;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>spi_tree_bonf <span class="ot">&lt;-</span> <span class="fu">semtree</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">model =</span> two_dim_fit,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">data =</span> spi_analysis,</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>  <span class="at">control =</span> bonf_ctrl</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>)</span></code></pre></div>
+<p>You can compare the Bonferroni-corrected tree to the uncorrected
+version to see how stricter multiplicity control affects the discovered
+subgroups.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">plot</span>(spi_tree)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">plot</span>(spi_tree_bonf)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>The Bonferroni-adjusted tree will typically be smaller or include
+fewer splits because candidate partitions must meet the more
+conservative significance threshold.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

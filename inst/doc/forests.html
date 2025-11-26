@@ -12,7 +12,7 @@
 
 <meta name="author" content="Andreas Brandmaier" />
 
-<meta name="date" content="2025-07-28" />
+<meta name="date" content="2025-11-26" />
 
 <title>SEM Forests</title>
 
@@ -51,7 +51,7 @@ overflow: visible;
 </style>
 <style type="text/css" data-origin="pandoc">
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span { line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -62,7 +62,7 @@ div.sourceCode { overflow: auto; }
 }
 @media print {
 pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
 }
 pre.numberSource code
 { counter-reset: source-line 0; }
@@ -340,7 +340,7 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 <h1 class="title toc-ignore">SEM Forests</h1>
 <h4 class="author">Andreas Brandmaier</h4>
-<h4 class="date">2025-07-28</h4>
+<h4 class="date">2025-11-26</h4>
 
 
 
@@ -358,35 +358,38 @@ Cognition Laboratory at Northwestern University to study affect
 dimensionality and the relationship to various personality
 dimensions.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(psychTools)</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="co">#&gt; Warning: Paket &#39;psychTools&#39; wurde unter R Version 4.4.3 erstellt</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="fu">data</span>(affect)</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(affect))</span></code></pre></div>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">data</span>(affect)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>affect <span class="ot">&lt;-</span> affect[<span class="fu">complete.cases</span>(affect<span class="sc">$</span>state2), ]</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>affect<span class="sc">$</span>BDI <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(affect))</span></code></pre></div>
 <table style="width:100%;">
 <colgroup>
+<col width="4%" />
+<col width="6%" />
 <col width="5%" />
 <col width="4%" />
-<col width="3%" />
+<col width="5%" />
 <col width="4%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="8%" />
-<col width="6%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="3%" />
-<col width="6%" />
-<col width="3%" />
+<col width="4%" />
+<col width="4%" />
 <col width="9%" />
+<col width="7%" />
+<col width="5%" />
+<col width="4%" />
+<col width="4%" />
+<col width="4%" />
+<col width="4%" />
+<col width="4%" />
+<col width="5%" />
+<col width="4%" />
+<col width="7%" />
+<col width="4%" />
 </colgroup>
 <thead>
 <tr class="header">
+<th align="left"></th>
 <th align="left">Study</th>
 <th align="right">Film</th>
 <th align="right">ext</th>
@@ -406,141 +409,140 @@ dimensions.</p>
 <th align="right">NA2</th>
 <th align="right">state2</th>
 <th align="right">MEQ</th>
-<th align="right">BDI</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">maps</td>
-<td align="right">3</td>
-<td align="right">18</td>
-<td align="right">9</td>
-<td align="right">7</td>
-<td align="right">10</td>
-<td align="right">3</td>
-<td align="right">24</td>
-<td align="right">22</td>
-<td align="right">24</td>
-<td align="right">14</td>
-<td align="right">26</td>
-<td align="right">2</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="right">7</td>
+<td align="left">161</td>
+<td align="left">flat</td>
 <td align="right">4</td>
-<td align="right">NA</td>
-<td align="right">NA</td>
-<td align="right">0.0476190</td>
+<td align="right">7</td>
+<td align="right">19</td>
+<td align="right">5</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">60</td>
+<td align="right">45</td>
+<td align="right">2.0</td>
+<td align="right">14</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">15</td>
+<td align="right">3.0</td>
+<td align="right">0</td>
+<td align="right">48</td>
+<td align="right">49</td>
 </tr>
 <tr class="even">
-<td align="left">maps</td>
-<td align="right">3</td>
+<td align="left">162</td>
+<td align="left">flat</td>
+<td align="right">1</td>
+<td align="right">10</td>
 <td align="right">16</td>
-<td align="right">12</td>
-<td align="right">5</td>
-<td align="right">8</td>
+<td align="right">3</td>
+<td align="right">4</td>
 <td align="right">1</td>
-<td align="right">41</td>
-<td align="right">40</td>
+<td align="right">52</td>
+<td align="right">53</td>
+<td align="right">3.0</td>
+<td align="right">18</td>
+<td align="right">0</td>
+<td align="right">3</td>
+<td align="right">7</td>
+<td align="right">17</td>
+<td align="right">0.0</td>
+<td align="right">2</td>
+<td align="right">55</td>
+<td align="right">43</td>
+</tr>
+<tr class="odd">
+<td align="left">163</td>
+<td align="left">flat</td>
+<td align="right">1</td>
+<td align="right">11</td>
+<td align="right">7</td>
+<td align="right">2</td>
 <td align="right">9</td>
-<td align="right">13</td>
-<td align="right">10</td>
-<td align="right">4</td>
-<td align="right">4</td>
-<td align="right">14</td>
-<td align="right">5</td>
-<td align="right">5</td>
-<td align="right">NA</td>
-<td align="right">NA</td>
-<td align="right">0.3333333</td>
-</tr>
-<tr class="odd">
-<td align="left">maps</td>
-<td align="right">3</td>
-<td align="right">6</td>
-<td align="right">5</td>
-<td align="right">3</td>
-<td align="right">1</td>
-<td align="right">2</td>
-<td align="right">37</td>
-<td align="right">44</td>
-<td align="right">1</td>
-<td align="right">14</td>
-<td align="right">4</td>
-<td align="right">2</td>
-<td align="right">2</td>
-<td align="right">15</td>
-<td align="right">3</td>
-<td align="right">1</td>
-<td align="right">NA</td>
-<td align="right">NA</td>
-<td align="right">0.1904762</td>
-</tr>
-<tr class="even">
-<td align="left">maps</td>
-<td align="right">3</td>
-<td align="right">12</td>
-<td align="right">15</td>
-<td align="right">4</td>
-<td align="right">6</td>
-<td align="right">3</td>
-<td align="right">54</td>
-<td align="right">40</td>
-<td align="right">5</td>
-<td align="right">15</td>
-<td align="right">1</td>
-<td align="right">0</td>
-<td align="right">4</td>
-<td align="right">15</td>
-<td align="right">0</td>
-<td align="right">2</td>
-<td align="right">NA</td>
-<td align="right">NA</td>
-<td align="right">0.3846154</td>
-</tr>
-<tr class="odd">
-<td align="left">maps</td>
-<td align="right">3</td>
-<td align="right">14</td>
-<td align="right">2</td>
-<td align="right">5</td>
-<td align="right">6</td>
 <td align="right">3</td>
 <td align="right">39</td>
-<td align="right">67</td>
-<td align="right">12</td>
-<td align="right">20</td>
-<td align="right">7</td>
-<td align="right">13</td>
-<td align="right">14</td>
+<td align="right">27</td>
+<td align="right">21.0</td>
+<td align="right">11</td>
+<td align="right">18</td>
+<td align="right">1</td>
+<td align="right">23</td>
+<td align="right">21</td>
+<td align="right">14.5</td>
 <td align="right">15</td>
-<td align="right">16</td>
-<td align="right">13</td>
-<td align="right">NA</td>
-<td align="right">NA</td>
-<td align="right">0.3809524</td>
+<td align="right">51</td>
+<td align="right">50</td>
 </tr>
 <tr class="even">
-<td align="left">maps</td>
+<td align="left">164</td>
+<td align="left">flat</td>
 <td align="right">1</td>
-<td align="right">6</td>
-<td align="right">15</td>
-<td align="right">2</td>
+<td align="right">10</td>
+<td align="right">22</td>
 <td align="right">4</td>
-<td align="right">5</td>
-<td align="right">51</td>
-<td align="right">38</td>
-<td align="right">9</td>
+<td align="right">4</td>
+<td align="right">1</td>
+<td align="right">53</td>
+<td align="right">68</td>
+<td align="right">7.0</td>
+<td align="right">22</td>
+<td align="right">6</td>
 <td align="right">14</td>
-<td align="right">5</td>
+<td align="right">14</td>
+<td align="right">21</td>
+<td align="right">12.0</td>
+<td align="right">20</td>
+<td align="right">71</td>
+<td align="right">49</td>
+</tr>
+<tr class="odd">
+<td align="left">165</td>
+<td align="left">flat</td>
+<td align="right">1</td>
+<td align="right">8</td>
+<td align="right">6</td>
 <td align="right">1</td>
 <td align="right">7</td>
-<td align="right">12</td>
 <td align="right">2</td>
+<td align="right">38</td>
+<td align="right">38</td>
+<td align="right">4.0</td>
+<td align="right">8</td>
+<td align="right">3</td>
+<td align="right">0</td>
 <td align="right">2</td>
-<td align="right">NA</td>
-<td align="right">NA</td>
-<td align="right">0.2380952</td>
+<td align="right">8</td>
+<td align="right">0.0</td>
+<td align="right">3</td>
+<td align="right">35</td>
+<td align="right">39</td>
+</tr>
+<tr class="even">
+<td align="left">166</td>
+<td align="left">flat</td>
+<td align="right">4</td>
+<td align="right">17</td>
+<td align="right">14</td>
+<td align="right">6</td>
+<td align="right">10</td>
+<td align="right">1</td>
+<td align="right">50</td>
+<td align="right">51</td>
+<td align="right">1.3</td>
+<td align="right">9</td>
+<td align="right">0</td>
+<td align="right">9</td>
+<td align="right">0</td>
+<td align="right">17</td>
+<td align="right">0.0</td>
+<td align="right">0</td>
+<td align="right">37</td>
+<td align="right">21</td>
 </tr>
 </tbody>
 </table>
@@ -586,22 +588,18 @@ sample:</p>
 <span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt;        Model:              2                    168              1289.158</span></span>
 <span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt;    Saturated:              2                    168                    NA</span></span>
 <span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; Independence:              2                    168                    NA</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; Number of observations/statistics: 330/170</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; Number of observations/statistics: 170/170</span></span>
 <span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; Information Criteria: </span></span>
 <span id="cb4-17"><a href="#cb4-17" tabindex="-1"></a><span class="co">#&gt;       |  df Penalty  |  Parameters Penalty  |  Sample-Size Adjusted</span></span>
-<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; AIC:       953.1576               1293.158                 1293.194</span></span>
-<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; BIC:       314.9100               1300.756                 1294.412</span></span>
-<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; CFI: NA </span></span>
-<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt; TLI: 1   (also known as NNFI) </span></span>
-<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt; RMSEA:  0  [95% CI (NA, NA)]</span></span>
-<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt; Prob(RMSEA &lt;= 0.05): NA</span></span>
-<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt; To get additional fit indices, see help(mxRefModels)</span></span>
-<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; timestamp: 2025-07-28 10:44:17 </span></span>
-<span id="cb4-26"><a href="#cb4-26" tabindex="-1"></a><span class="co">#&gt; Wall clock time: 0.01666307 secs </span></span>
-<span id="cb4-27"><a href="#cb4-27" tabindex="-1"></a><span class="co">#&gt; optimizer:  SLSQP </span></span>
-<span id="cb4-28"><a href="#cb4-28" tabindex="-1"></a><span class="co">#&gt; OpenMx version number: 2.21.13 </span></span>
-<span id="cb4-29"><a href="#cb4-29" tabindex="-1"></a><span class="co">#&gt; Need help?  See help(mxSummary)</span></span></code></pre></div>
+<span id="cb4-18"><a href="#cb4-18" tabindex="-1"></a><span class="co">#&gt; AIC:       953.1576               1293.158                 1293.229</span></span>
+<span id="cb4-19"><a href="#cb4-19" tabindex="-1"></a><span class="co">#&gt; BIC:       426.3434               1299.429                 1293.096</span></span>
+<span id="cb4-20"><a href="#cb4-20" tabindex="-1"></a><span class="co">#&gt; To get additional fit indices, see help(mxRefModels)</span></span>
+<span id="cb4-21"><a href="#cb4-21" tabindex="-1"></a><span class="co">#&gt; timestamp: 2025-11-26 16:54:35 </span></span>
+<span id="cb4-22"><a href="#cb4-22" tabindex="-1"></a><span class="co">#&gt; Wall clock time: 0.01882505 secs </span></span>
+<span id="cb4-23"><a href="#cb4-23" tabindex="-1"></a><span class="co">#&gt; optimizer:  SLSQP </span></span>
+<span id="cb4-24"><a href="#cb4-24" tabindex="-1"></a><span class="co">#&gt; OpenMx version number: 2.22.9 </span></span>
+<span id="cb4-25"><a href="#cb4-25" tabindex="-1"></a><span class="co">#&gt; Need help?  See help(mxSummary)</span></span></code></pre></div>
 </div>
 <div id="forest" class="section level2">
 <h2>Forest</h2>
@@ -610,28 +608,32 @@ the forest. Note that we use only 5 trees for illustration. Please
 increase the number in real applications to several hundreds. To speed
 up computation time, consider score-based test for variable selection in
 the trees.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>control <span class="ot">&lt;-</span> <span class="fu">semforest_control</span>(<span class="at">num.trees =</span> <span class="dv">5</span>)</span>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>control <span class="ot">&lt;-</span> <span class="fu">semforest_score_control</span>(<span class="at">num.trees =</span> <span class="dv">50</span>)</span>
 <span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">print</span>(control)</span>
 <span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; SEM-Forest control:</span></span>
 <span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt; -----------------</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; Number of Trees:  5 </span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt; Number of Trees:  50 </span></span>
 <span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; Sampling:  subsample </span></span>
 <span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; Comparisons per Node: 2 </span></span>
 <span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
 <span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co">#&gt;  SEM-Tree control:</span></span>
 <span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co">#&gt;  ▔▔▔▔▔▔▔▔▔▔ </span></span>
-<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; ● Splitting Method: fair</span></span>
-<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; ● Alpha Level: 1</span></span>
-<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; ● Bonferroni Correction:FALSE</span></span>
-<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; ● Minimum Number of Cases: NULL</span></span>
-<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; ● Maximum Tree Depth: NA</span></span>
-<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; ● Number of CV Folds: 5</span></span>
-<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; ● Exclude Heywood Cases: FALSE</span></span>
-<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; ● Test Invariance Alpha Level: NA</span></span>
-<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; ● Use all Cases: FALSE</span></span>
-<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; ● Verbosity: FALSE</span></span>
-<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; ● Progress Bar: TRUE</span></span>
-<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; ● Seed: NA</span></span></code></pre></div>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co">#&gt; ● Splitting Method: score</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co">#&gt; ● Score Tests:  nominal = NULL, ordinal = NULL, metric = NULL</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt; ● Information Matrix: NULL</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; ● Scaled Score: NULL</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; ● Linear OpenMx model: TRUE</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; ● Alpha Level: 1</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; ● Bonferroni Correction:FALSE</span></span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt; ● Minimum Number of Cases: NULL</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; ● Maximum Tree Depth: NA</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; ● Number of CV Folds: 5</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; ● Exclude Heywood Cases: FALSE</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; ● Test Invariance Alpha Level: NA</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt; ● Use all Cases: FALSE</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; ● Verbosity: FALSE</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; ● Progress Bar: TRUE</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#&gt; ● Seed: NA</span></span></code></pre></div>
 <p>Now, run the forest using the <code>control</code> object:</p>
 <div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>forest <span class="ot">&lt;-</span> <span class="fu">semforest</span>( <span class="at">model=</span>model,</span>
 <span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                     <span class="at">data =</span> affect, </span>
@@ -646,16 +648,26 @@ some time.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>vim <span class="ot">&lt;-</span> <span class="fu">varimp</span>(forest)</span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">print</span>(vim, <span class="at">sort.values=</span><span class="cn">TRUE</span>)</span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; Variable Importance</span></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;     Study      Film       NA2       PA2       TA2    state1 </span></span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;  7.746036 11.281160 27.829022 28.542936 67.803211 99.084569</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;    Study     Film      PA2   state1      TA2      NA2 </span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;       NA 17.31572 29.35684 40.43504 41.14290 62.69399</span></span>
 <span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="fu">plot</span>(vim)</span></code></pre></div>
-<p><img src="data:image/png;base64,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" /><!-- --></p>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
 <p>From this, we can learn that variables such as <code>NA2</code>
 representing negative affect (after the movie), <code>TA2</code>
 representing tense arousal (after the movie), and <code>state1</code>
 representing the state anxiety before having watched the movie, are the
 best predictors of difference in the distribution of state anxiety (in
 either mean, variance or both) after having watched the movie.</p>
+</div>
+<div id="partial-dependence" class="section level1">
+<h1>Partial Dependence</h1>
+<p>Partial dependence plots visualize the relationship of a predictor
+and a selected model parameter. This is a powerful tool to help with
+interpreting SEM forests.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>pdp <span class="ot">&lt;-</span> <span class="fu">partialDependence</span>(forest,<span class="at">reference.var =</span> <span class="st">&quot;TA2&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">plot</span>(pdp, <span class="at">parameter=</span><span class="st">&quot;mu&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
 </div>
 
 

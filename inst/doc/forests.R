@@ -9,6 +9,9 @@ library(semtree)
 library(psychTools)
 data(affect)
 
+affect <- affect[complete.cases(affect$state2), ]
+affect$BDI <- NULL
+
 knitr::kable(head(affect))
 
 affect$Film <- as.factor(affect$Film)
@@ -36,7 +39,7 @@ result <- mxRun(model)
 summary(result)
 
 ## -----------------------------------------------------------------------------
-control <- semforest_control(num.trees = 5)
+control <- semforest_score_control(num.trees = 50)
 print(control)
 
 ## ----message=FALSE, echo=TRUE, warning=FALSE, results="hide"------------------
@@ -50,4 +53,9 @@ forest <- semforest( model=model,
 vim <- varimp(forest)
 print(vim, sort.values=TRUE)
 plot(vim)
+
+## ----pdp----------------------------------------------------------------------
+pdp <- partialDependence(forest,reference.var = "TA2")
+
+plot(pdp, parameter="mu")
 
