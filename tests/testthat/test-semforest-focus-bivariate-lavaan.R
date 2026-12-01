@@ -1,10 +1,10 @@
-skip_on_cran()
+testthat::skip_on_cran()
+
+library(semtree)
 
 if (require(future)) {
 
 N <- 2000
-
-library(semtree)
 
 library(future)
 future::plan(multisession, workers=5)
@@ -28,10 +28,10 @@ model <- "
 x1~~x1
 x2~~x2
 x1~~x2
-x1~1
-x2~1"
+x1~mu1*1
+x2~mu2*1"
 
-model_lav <- lavaan(model, datf)
+model_lav <- lavaan::lavaan(model, datf)
 
 # ---
 
@@ -57,8 +57,8 @@ sim <- function(model) {
 forest <- semforest(model=model, data=datf, 
                     constraints = semtree.constraints(focus.parameters="mu2"),
                     control = 
-                      semforest.control(num.trees = 30,
-                                        control=semtree.control(min.N = 50, min.bucket = 100,alpha=1,
+                      semforest_control(num.trees = 30,
+                                        control=semtree_control(min.N = 100, min.bucket = 50,alpha=1,
                                                                 method="score")))
 
 vim_naive <- varimp(forest)

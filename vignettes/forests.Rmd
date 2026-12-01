@@ -12,7 +12,8 @@ vignette: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  cache.path = "vignette-cache/forests/"
 )
 library(semtree)
 ```
@@ -25,12 +26,13 @@ Here, we use the `affect` dataset and a simple SEM with only a single observed v
 
 Load affect dataset from the `psychTools` package. These are data from two studies conducted in the Personality, Motivation and Cognition Laboratory at Northwestern University to  study affect dimensionality and the relationship to various personality dimensions.
 
-```{r}
+```{r loaddata}
 library(psychTools)
 data(affect)
 
 affect <- affect[complete.cases(affect$state2), ]
-affect$BDI <- NULL
+affect$BDI <- NULL # Drop affect because it is NA
+affect$Study <- NULL # Drop Study because it is constant
 
 knitr::kable(head(affect))
 
@@ -43,7 +45,7 @@ affect$imp <- as.ordered(affect$imp)
 
 The following code implements a simple SEM with only a single manifest variables and two parameters, the mean of state anxiety after having watched a movie (`state2`), $\mu$, and the variance of state anxiety, $\sigma^2$.
 
-```{r}
+```{r omxspecification}
 library(OpenMx)
 manifests<-c("state2")
 latents<-c()
@@ -71,18 +73,29 @@ summary(result)
 
 Create a forest control object that stores all tuning parameters of the forest. Note that we use only 5 trees for illustration. Please increase the number in real applications to several hundreds. To speed up computation time, consider score-based test for variable selection in the trees.
 
-```{r}
+```{r createcontrol}
 control <- semforest_score_control(num.trees = 50)
 print(control)
 ```
 
 Now, run the forest using the `control` object:
 
-```{r message=FALSE, echo=TRUE, warning=FALSE, results="hide"}
+The forest and the expensive derived results below use knitr's on-disk cache. This
+keeps the vignette fully reproducible on a clean build, while avoiding repeated
+forest and variable-importance computation during iterative local or pkgdown
+builds. The package version is part of the cache key, so a new semtree release
+automatically invalidates stale results.
+
+```{r forest_load, eval=TRUE, echo=FALSE, message=FALSE}
+forest <- readRDS("precomputed/forests_rmd_forest.rds")
+```
+
+```{r forest, eval=FALSE, message=FALSE, echo=TRUE, warning=FALSE, results="hide"}
+set.seed(123)
 forest <- semforest( model=model,
                      data = affect, 
                      control = control,
-                     covariates = c("Study","Film", "state1",
+                     covariates = c("Film", "state1",
                                     "PA2","NA2","TA2"))
 ```
 
@@ -90,7 +103,11 @@ forest <- semforest( model=model,
 
 Next, we compute permutation-based variable importance. This may take some time.
 
-```{r}
+```{r varimp_load, eval=TRUE, echo=FALSE, message=FALSE}
+vim <- readRDS("precomputed/forests_rmd_vim.rds")
+```
+
+```{r varimp, cache=TRUE, dependson="forest", eval=FALSE}
 vim <- varimp(forest)
 print(vim, sort.values=TRUE)
 plot(vim)
@@ -98,12 +115,31 @@ plot(vim)
 
 From this, we can learn that variables such as `NA2` representing negative affect (after the movie), `TA2` representing tense arousal (after the movie), and `state1` representing the state anxiety before having watched the movie, are the best predictors of difference in the distribution of state anxiety (in either mean, variance or both) after having watched the movie. 
 
+Variable importance estimates are averaged across all trees by taking the mean importance of each variable over all trees. Sometimes, these estimates may be distorted if a single tree produces unstable estimates. To obtain a more robust estimate, it may make sense to take the median across all trees to obtain the variable importance estimates:
+
+```{r printandplot}
+print(vim, sort.values=TRUE, aggregate="median")
+plot(vim, aggregate="median")
+```
+
+To inspect, how well these estimates converged, we can look at the convergence plot that shows the estimates as a function of the number of trees considered:
+
+```{r plotvimc}
+plot(vim, convergence=TRUE)
+```
+
 # Partial Dependence
 
 Partial dependence plots visualize the relationship of a predictor and a selected model parameter. This is a powerful tool to help with interpreting SEM forests. 
 
-```{r pdp}
-pdp <- partialDependence(forest,reference.var = "TA2")
+```{r pdp_load, eval=TRUE, echo=FALSE, message=FALSE}
+pdp <- readRDS("precomputed/forests_rmd_pdp.rds")
+```
 
+```{r pdp, cache=TRUE, dependson="forest", eval=FALSE}
+pdp <- partialDependence(forest,reference.var = "TA2")
+```
+
+```{r plotpdp}
 plot(pdp, parameter="mu")
 ```

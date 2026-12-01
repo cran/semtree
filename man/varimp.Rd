@@ -3,17 +3,17 @@
 \name{varimp}
 \alias{varimp}
 \alias{plot.semforest.varimp}
-\alias{varimpConvergencePlot}
 \alias{print.semforest.varimp}
 \title{SEM Forest Variable Importance}
 \usage{
 varimp(
   forest,
   var.names = NULL,
-  verbose = F,
+  verbose = FALSE,
   eval.fun = evaluateTree,
-  method = "permutation",
+  method = NULL,
   conditional = FALSE,
+  strict = TRUE,
   ...
 )
 }
@@ -28,11 +28,12 @@ will be automatically filled in by the function.}
 \item{eval.fun}{Default is \code{\link{evaluateTree}} function. The value of
 the -2LL of the leaf nodes is compared to baseline overall model.}
 
-\item{method}{Experimental. Some alternative methods to compute importance.
-Default is "permutation".}
+\item{method}{Character. Define the method, with which importance is computed. The default is NULL and picks the appropriate permutation-based estimation method depending on whether no focus parameters are given ("permutation") or focus parameters are given ("permutationFocus")}
 
 \item{conditional}{Conditional variable importance if TRUE, otherwise
 marginal variable importance.}
+
+\item{strict}{Boolean. Default is TRUE. Only consider estimates from models if there were no model convergence problems. Otherwise, partial results are used, which may incur some downward bias.}
 
 \item{\dots}{Optional arguments.}
 }
@@ -44,6 +45,9 @@ splits over a \code{\link{semforest}} object.
 Brandmaier, A.M., Oertzen, T. v., McArdle, J.J., & Lindenberger,
 U. (2013). Structural equation model trees. \emph{Psychological Methods},
 18(1), 71-86.
+}
+\seealso{
+\code{\link{varimpConvergencePlot}}
 }
 \author{
 Andreas M. Brandmaier, John J. Prindle

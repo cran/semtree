@@ -12,7 +12,6 @@ library(MASS)
 # library(semtree)
 # 
 # cnst <- semtree.constraints(local.invariance=NULL,
-# global.invariance=NULL,
 # focus.parameters=NULL)
 # 
 # semtree(model.x, data=df, constraints=cnst)
@@ -59,15 +58,6 @@ mxPath(from="F",to=c("F"), free=c(FALSE),
 mxPath(from="one",to=c("x1"), free=F, value=0, arrows=1),
 mxData(cfa.sim, type = "raw")
 );
-
-## ----message=FALSE, echo=TRUE, warning=FALSE----------------------------------
-tree.gc <- semtree(model.cfa, data=cfa.sim, constraints=
-                   semtree.constraints(global.invariance = 
-                                         c("F__x1","F__x2","F__x3","F__x4")))
-
-
-## ----fig.height=3-------------------------------------------------------------
-plot(tree.gc)
 
 ## ----warning=FALSE, message=FALSE, error=FALSE, echo=TRUE---------------------
 tree.lc <- semtree(model.cfa, data=cfa.sim, constraints=

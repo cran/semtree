@@ -1,7 +1,7 @@
 ScoreSplit <- function(model = NULL, mydata = NULL, control = NULL,
                        invariance = NULL, meta = NULL,  pp = FALSE,
                        constraints = NULL, ...) {
-  
+
   # TODO
   # - test for invariance
   # - test for constraints
@@ -33,22 +33,31 @@ ScoreSplit <- function(model = NULL, mydata = NULL, control = NULL,
                    "lavaan" = lavScores(model),
                    "ctsem" = ctsemScores(model))
   
+  # label scores from lavaan models
+  # removes duplicate parameter names
+  if (control$sem.prog == "lavaan") {
+    unique_par_names <- unique(names(lavaan::coef(model)))
+    colnames(Scores) <- unique_par_names
+  }
+  
   # Number of cases in the node
   n_obs <- nobs(model)
   
   # get covariance matrix of the model parameters
-  vcov. <- tryCatch({
-     solve(vcov_semtree(model) * n_obs)
-  }, error=function(e){
-    ui_fail("An error occured inverting the vcov model matrix when computing scores! Nobs=",n_obs," Aborting.")
-     NULL
-  })
-  
-  if (is.null(vcov.)) {
-    return(NULL) 
+  # non-ML lavaan fits (e.g. WLS): decorrelate with the empirical
+  # covariance of the scores (OPG), as strucchange::gefp() does by default
+  if (control$sem.prog == "lavaan" && model@Options$estimator != "ML") {
+    vcov. <- NULL
+  } else {
+    vcov. <- tryCatch({
+      solve(vcov_semtree(model) * n_obs)
+    }, error = function(e) {
+      ui_fail("An error occured inverting the vcov model matrix when computing scores! Nobs=", n_obs, " Aborting.")
+      NULL
+    })
+    if (is.null(vcov.)) return(NULL)
+    vcov. <- strucchange::root.matrix(vcov.)
   }
-  
-  vcov. <- strucchange::root.matrix(vcov.)
   
   ############################################
   # main loop with calls to sctest_semtree() #
@@ -128,7 +137,19 @@ ScoreSplit <- function(model = NULL, mydata = NULL, control = NULL,
                              ))
       
       # 26.08.2022: Perform likelihood ratio test if p = 0
-      if (test.results$p.value == 0) {
+      # (only possible with a likelihood; for WLS etc. keep p = 0 and
+      #  break ties between covariates via the score test statistic)
+      pval <- test.results$p.value
+      if (length(pval) != 1L || !is.finite(pval) ||
+          pval < 0 || pval > 1) {
+        warning("Invalid score-test p-value for predictor: ", cur.name)
+      }
+      
+      has_loglik <- control$sem.prog != "lavaan" ||
+        model@Options$estimator == "ML"
+      if (test.results$p.value == 0 && !has_loglik) {
+        LL.ratio <- test.results$statistic
+      } else if (test.results$p.value == 0) {
         LL.baseline <- minus2logLik_from_fitted_models(model)
         if (level == "multinomial") {
           subset1 <- mydata[!test.results$best_partition, -meta$covariate.ids,
@@ -138,14 +159,14 @@ ScoreSplit <- function(model = NULL, mydata = NULL, control = NULL,
         } else {
           subset1 <- mydata_sorted[mydata_sorted[, cur_col] <= test.results$cutpoint,
                                    -meta$covariate.ids, drop = FALSE]
-          subset2 <- mydata_sorted[mydata_sorted[, cur_col] > test.results$cutpoint, 
+          subset2 <- mydata_sorted[mydata_sorted[, cur_col] > test.results$cutpoint,
                                    -meta$covariate.ids, drop = FALSE]
         }
         LL.return <- fitSubmodels(model = model, subset1 = subset1,
                                   subset2 = subset2, control = control,
                                   invariance = invariance)
         LL.ratio <- LL.baseline - LL.return
-        test.results$p.value <- pchisq(q = LL.ratio[1], df = scus$nreg, # check scus$nreg
+        test.results$p.value <- pchisq(q = LL.ratio[1], df = scus$nreg,
                                        lower.tail = FALSE)
       } else {
         LL.ratio <- NA
@@ -176,12 +197,12 @@ ScoreSplit <- function(model = NULL, mydata = NULL, control = NULL,
       }
       
       if (control$verbose) {
-        cat("Score test of :", cur.name, " (")
-        cat("Level of measurement:", level, ")\n")
-        cat("     |--- ",cur.test, ", test statistic: ", ts, ", p-value: ", pval, "\n", sep = "")
-        cat("     |--- Best so far: ", name.max, " (", level_max, "), ", test_max, ": ",
+        ui_verbose("Score test of :", cur.name, " (")
+        ui_verbose("Level of measurement:", level, ")\n")
+        ui_verbose("     |--- ",cur.test, ", test statistic: ", ts, ", p-value: ", pval, "\n", sep = "")
+        ui_verbose("     |--- Best so far: ", name.max, " (", level_max, "), ", test_max, ": ",
             LL.max, ", p-value: ", p.max, " split point: ", split.max,"\n")
-        cat("     |--- ",type.max,"\n")
+        ui_verbose("     |--- ",type.max,"\n")
       }
     }
   }
@@ -192,7 +213,7 @@ ScoreSplit <- function(model = NULL, mydata = NULL, control = NULL,
   #######################
   
   if ((is.null(split.max)) || (is.na(split.max))) {
-    if (control$report.level >= 50) cat("Split.max is null or NA!\n")
+    if (control$report.level >= 50) ui_warn("Split.max is null or NA!\n")
     p.max=1
     LL.max=0
   }

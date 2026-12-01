@@ -1,7 +1,8 @@
 ## ----setup, include = FALSE---------------------------------------------------
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment = "#>"
+  comment = "#>",
+  cache.path = "vignette-cache/future-parallel-semforest/"
 )
 
 ## -----------------------------------------------------------------------------
@@ -92,7 +93,7 @@ on.exit(future::plan(old_plan), add = TRUE)
 workers <- max(1, min(2, future::availableCores()))
 future::plan(future::multisession, workers = workers)
 
-## ----runforest, message=FALSE, warning=FALSE, echo=FALSE----------------------
+## ----runforest, cache=TRUE, cache.extra=utils::packageVersion("semtree"), message=FALSE, warning=FALSE, echo=FALSE----
 set.seed(99)
 control <- semforest_control(num.trees = 20, 
                              mtry = 1)
@@ -102,7 +103,7 @@ forest <- semforest(
   control = control
 )
 
-## -----------------------------------------------------------------------------
+## ----future-varimp, cache=TRUE, dependson="runforest", cache.extra=utils::packageVersion("semtree")----
 vim <- varimp(forest)
 print(vim, sort.values = TRUE)
 plot(vim)

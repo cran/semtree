@@ -35,7 +35,7 @@ summary(result)
 
 ## -----------------------------------------------------------------------------
 library(semtree)
-ctrl = semtree.control(
+ctrl = semtree_control(
   method="score", 
   bonferroni = TRUE)
 

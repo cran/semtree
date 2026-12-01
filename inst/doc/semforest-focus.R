@@ -3,7 +3,8 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   dpi=300,
-  out.width="50%"
+  out.width="50%",
+  cache.path="vignette-cache/semforest-focus/"
 )
 
 
@@ -64,18 +65,25 @@ tree.biv <- semtree(model.biv, data=df.biv, constraints = list(focus.parameters=
 plot(tree.biv)
 
 
-## ----message=FALSE, warning=FALSE,results="hide"------------------------------
-forest <- semforest(model.biv, data=df.biv,
-                    constraints = list(focus.parameters=fp),
-                    control=semforest.control(num.trees=10, control=semtree.control(method="score",alpha=1)))
+## ----forest_load, eval=TRUE, echo=FALSE---------------------------------------
+forest <- readRDS("precomputed/semforest-focus_rmd_forest.rds")
 
+## ----forest, eval=FALSE, message=FALSE, warning=FALSE,results="hide"----------
+# set.seed(123)
+# forest <- semforest(model.biv, data=df.biv,
+#                     constraints = list(focus.parameters=fp),
+#                     control=semforest_control(num.trees=10, control=semtree_control(method="score",alpha=1)))
+# 
 
-## -----------------------------------------------------------------------------
+## ----plot-first-forest--------------------------------------------------------
 plot(forest$forest[[1]])
 
-## -----------------------------------------------------------------------------
+## ----focus-varimp_load, eval=TRUE, echo=FALSE---------------------------------
+vim <- readRDS("precomputed/semforest-focus_rmd_vim.rds")
 
-vim <- varimp(forest, method="permutationFocus")
-
-plot(vim, main="Variable Importance")
+## ----focus-varimp, eval=FALSE-------------------------------------------------
+# 
+# vim <- varimp(forest, method="permutationFocus")
+# 
+# plot(vim, main="Variable Importance")
 

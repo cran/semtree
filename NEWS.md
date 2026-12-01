@@ -1,3 +1,62 @@
+# semtree 0.10.0 (2026)
+
+## Breaking changes and changed defaults
+
+- Forests constructed with `semforest_control()` now use
+  `method = "naive"` with MaxLR-based split-point selection instead of
+  the previous `"fair"` method. This can change the resulting forests
+  and variable importance estimates. To retain fair splitting, pass
+  `control = semtree_control(method = "fair", alpha = 1)` explicitly.
+- `semtree.control()` is deprecated in favor of `semtree_control()`.
+  Existing calls issue a warning; use the new name in scripts. The
+  same is true for `semforest_control()` which is now favored.
+- Removed the deprecated `folds` argument and the unused `fold` option
+  from tree controls.
+- Removed `global.invariance` from `semtree.constraints()`. This option
+  fixed parameters at their maximum likelihood estimates; equivalent
+  constraints should now be specified directly in the model.
+- Tree construction now checks model convergence by default.
+  Set `check.convergence = FALSE` in `semtree_control()` to disable
+  this check.
+- Package now depends on R>=3.5.0 (because it relies on precomputed 
+  data for vignettes)
+  
+## Bug fixes
+
+- Fixed incorrect split descriptions in `toTable()` and added
+  default rounding of parameter estimates.
+- Fixed tree-depth calculations.
+- Fixed score-based tests with multiple focus parameters.
+- Removed duplicate parameter labels from tree plots for lavaan
+  models with equality constraints.
+- Removed outdated information from printed tree controls.
+
+## New features
+
+- Added support for focus parameters in lavaan models.
+  Focus parameters are not yet supported with `method = "fair"`.
+- Variable importance estimation now selects the permutation scheme
+  automatically according to whether focus parameters are specified.
+- Exported `aggregateVarimp()` for aggregating variable importance
+  estimates across a forest.
+- Added a `scale.by` argument to `aggregateVarimp()`.
+- Added `thinOut()` to remove trees without splits from a forest.
+- Trees now record the number of model comparisons at each node.
+- Added support for pruning non-converged daughter nodes.
+- Added `show.nonconvergence` to `plot.semtree()` to mark terminal
+  nodes whose models did not converge.
+- Added `filter.parameters` to `plot.semtree()` to select which
+  parameter estimates are displayed.
+  
+## Documentation and maintenance
+
+- Added a dedicated help page for `plot.semtree()`.
+- Added missing usage documentation for `hellinger()`,
+  `semforest_control()`, `semforest_score_control()`, and
+  `varimpConvergencePlot()`.
+- Improved input validation and diagnostic messages.
+
+
 # semtree 0.9.23 (2025)
 
 - In semtree control object, the option 'use.maxlm' was renamed to 'use.maxlr' for clarity because it refers to the maxLR statistic as proposed by Arnold et al. (2021)

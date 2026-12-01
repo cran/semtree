@@ -12,8 +12,13 @@
 #
 #
 growTree <- function(model = NULL, mydata = NULL,
-                     control = NULL, invariance = NULL, meta = NULL,
-                     edgelabel = NULL, depth = 0, constraints = NULL, ...) {
+                     control = NULL, 
+                     invariance = NULL, 
+                     meta = NULL,
+                     edgelabel = NULL, 
+                     depth = 0, 
+                     constraints = NULL, 
+                     next_id = NULL, ...) {
   if (is.null(mydata)) {
     stop("There was no data for growing the tree")
   }
@@ -78,7 +83,7 @@ growTree <- function(model = NULL, mydata = NULL,
     forcedsplit.name <- forced_splits[1]
     
     if (control$verbose) {
-      cat("FORCED split: ",forcedsplit.name,"\n")
+      ui_message("FORCED split: ",forcedsplit.name,"\n")
     }
     
 
@@ -125,15 +130,18 @@ growTree <- function(model = NULL, mydata = NULL,
       )
     }
     # lavaan
+    # lavaan
     if (control$sem.prog == "lavaan") {
-      ## 11.08.2022 Note: fits lavaan model on mydata
-      node$model <- try(suppressWarnings(eval(
-        parse(text = paste("lavaan::", model@Options$model.type,
-          "(lavaan::parTable(model),data=mydata,missing='",
-          model@Options$missing, "')",
-          sep = ""
-        ))
-      )), silent = T)
+      ## refit on node data, keeping estimator and ordinal declarations
+      fitfun <- getExportedValue("lavaan", model@Options$model.type)
+      node$model <- try(suppressWarnings(
+        fitfun(lavaan::parTable(model),
+               data             = mydata,
+               ordered          = lavaan::lavNames(model, "ov.ord"),
+               estimator        = model@Options$estimator,
+               parameterization = model@Options$parameterization,
+               missing          = model@Options$missing)
+      ), silent = TRUE)
     }
     ## 26.06.2022: Added code for ctsem models
     if (control$sem.prog == "ctsem") {
@@ -265,9 +273,8 @@ growTree <- function(model = NULL, mydata = NULL,
 
 
 
-  # add unique node id via global variable
-  node$node_id <- getGlobal("global.node.id")
-  setGlobal("global.node.id", node$node_id + 1)
+  # add unique node id via an id generator
+  if (!is.null(next_id)) node$node_id <- next_id()
 
   # determine whether we should skip splitting
   # 1. minimum cases in node
@@ -303,7 +310,7 @@ growTree <- function(model = NULL, mydata = NULL,
       ################################################
       ,
       error = function(e) {
-        cat(paste("Error occured!", e, sep = "\n"))
+        ui_error(paste0("Error occured! ", e, sep = "\n"))
         traceback()
         return(NULL)
       }
@@ -315,7 +322,7 @@ growTree <- function(model = NULL, mydata = NULL,
       ################################################
       ,
       error = function(e) {
-        cat(paste("Error occured!", e, sep = "\n"))
+        ui_error(paste0("Error occured! ", e, sep = "\n"))
         traceback()
         return(NULL)
       }
@@ -330,7 +337,7 @@ growTree <- function(model = NULL, mydata = NULL,
       ################################################
       ,
       error = function(e) {
-        cat(paste("Error occured!", e, sep = "\n"))
+        ui_error(paste0("Error occured! ", e, sep = "\n"))
         return(NULL)
       }
     )
@@ -344,7 +351,7 @@ growTree <- function(model = NULL, mydata = NULL,
       ################################################
       ,
       error = function(e) {
-        cat(paste("Error occured!", e, sep = "\n"))
+        ui_error(paste0("Error occured!", e, sep = "\n"))
         return(NULL)
       }
     )
@@ -432,6 +439,7 @@ growTree <- function(model = NULL, mydata = NULL,
     }
   }
   
+  if (!is.null(result$n.comp)) node$n.comp = result$n.comp
   
   #   # Multiple-Testing Correction is hidden here
   if (node$p.values.valid) {
@@ -625,26 +633,40 @@ growTree <- function(model = NULL, mydata = NULL,
     ##########################################################
 
     # build a model for missing data
-    if (control$missing == "ctree") {
-      ui_warn("Missing data treatment with ctree is not yet implemented.")
+    #if (control$missing == "ctree") {
+    #  ui_warn("Missing data treatment with ctree is not yet implemented.")
       # temp = mydata[!is.na(mydata[,result$name.max]),]
       # node$missing.model = party::ctree(
       #  data = temp,
       #  formula = as.formula(paste0(result$name.max,"~.")))
-    } else if (control$missing == "rpart") {
-      temp <- mydata[!is.na(mydata[, result$name.max]), ]
-      node$missing.model <- rpart::rpart(
-        data = temp,
-        formula = as.formula(paste0(result$name.max, "~."))
-      )
-    }
+    #} else if (control$missing == "rpart") {
+    #  temp <- mydata[!is.na(mydata[, result$name.max]), ]
+    #  node$missing.model <- rpart::rpart(
+    #    data = temp,
+    #    formula = as.formula(paste0(result$name.max, "~."))
+    #  )
+    #}
     
+    ##########################
+    # Surrogate Variables
+    ##########################
+    if (control$num_surrogates > 0) {
+      node$rule_surrogates <- surrogate( node$rule, mydata[, meta$covariate.ids])
+    }
 
 
     # recursively continue splitting
     # result1 - RHS; result2 - LHS
-    result2 <- growTree(node$model, sub2, control, invariance, meta, edgelabel = 0, depth = depth + 1, constraints, forced_splits = forced_splits)
-    result1 <- growTree(node$model, sub1, control, invariance, meta, edgelabel = 1, depth = depth + 1, constraints, forced_splits = forced_splits)
+    result2 <- growTree(node$model, sub2, control, 
+                        invariance, meta, edgelabel = 0, 
+                        depth = depth + 1, constraints, 
+                        forced_splits = forced_splits,
+                        next_id = next_id)
+    result1 <- growTree(node$model, sub1, control, 
+                        invariance, meta, edgelabel = 1, 
+                        depth = depth + 1, constraints, 
+                        forced_splits = forced_splits,
+                        next_id = next_id)
 
     # store results in recursive list structure
     node$left_child <- result2

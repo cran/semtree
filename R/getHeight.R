@@ -2,28 +2,34 @@
 #'
 #' Returns height of a SEM Tree, which equals to the length of the longest path
 #' from root to a terminal node.
+#' 
+#' Example:
+#' A SEM tree with only the root node has depth 0.
+#' A SEM tree with one decision node has depth 1.
 #'
 #'
 #' @param tree A SEM tree.
 #' @author Andreas M. Brandmaier, John J. Prindle
 #' @references Brandmaier, A.M., Oertzen, T. v., McArdle, J.J., & Lindenberger,
 #' U. (2013). Structural equation model trees. \emph{Psychological Methods},
-#' 18(1), 71-86.
+#' 18(1), 71--86.
 
 getHeight <- function(tree) {
+  # if node has no children:
   if ((is.null(tree$left_child)) && (is.null(tree$right_child))) {
-    return(1)
+    return(0)
   }
 
-  if (tree$left_child$caption != "TERMINAL") {
+  if (!is.null(tree$left_child)) {
     countl <- 1 + getHeight(tree$left_child)
   } else {
-    countl <- 2
+    countl <- 1
   }
-  if (tree$right_child$caption != "TERMINAL") {
+
+  if (!is.null(tree$right_child$caption)) {
     countr <- 1 + getHeight(tree$right_child)
   } else {
-    countr <- 2
+    countr <- 1
   }
 
   return(max(countl, countr))
@@ -40,6 +46,6 @@ getHeight <- function(tree) {
 #' @author Andreas M. Brandmaier
 #' @references Brandmaier, A.M., Oertzen, T. v., McArdle, J.J., & Lindenberger,
 #' U. (2013). Structural equation model trees. \emph{Psychological Methods},
-#' 18(1), 71-86.
+#' 18(1), 71--86.
 #' @export
 getDepth <- getHeight

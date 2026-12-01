@@ -13,12 +13,12 @@
 #' @author Caspar J. Van Lissa, Andreas M. Brandmaier, John J. Prindle
 #' @references Brandmaier, A.M., Oertzen, T. v., McArdle, J.J., & Lindenberger,
 #' U. (2013). Structural equation model trees. \emph{Psychological Methods},
-#' 18(1), 71-86.
+#' 18(1), 71--86.
 #' @seealso \code{\link{semforest}}, \code{\link{semtree}}
 #' 
 #' @examples 
 #' nodeids <- structure(c(9, 3, 5, 7, 10, 4, 6, 8, 9, 3, 5, 7, 10, 4, 6, 8),
-#' .Dim = c(4L, 4L))
+#' dim = c(4L, 4L))
 #' class(nodeids) <- "semforest_node_id"
 #' sims <- proximity(nodeids)
 #' dd <- as.dist(1-sims)
@@ -34,7 +34,11 @@ proximity <- function(x, data, ...){
 #' @export
 proximity.semforest <- function(x, data, ...){
   forest_stripped <- strip(x)
-  preds <- predict(forest_stripped, data = x$data, type = "node_id")
+  if (is.null(data)) {
+    if (!utils::hasName(x,"data")) stop("No data object given or available.")
+    data <- x$data
+  }
+  preds <- predict(forest_stripped, data = data, type = "node_id")
   proximity(preds)
 }
 #' @method proximity semforest_stripped

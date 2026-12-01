@@ -77,7 +77,7 @@ spi_tree <- semtree(
 
 
 ## ----message=FALSE, warning=FALSE, results="hide"-----------------------------
-bonf_ctrl <- semtree.control(bonferroni = TRUE, 
+bonf_ctrl <- semtree_control(bonferroni = TRUE, 
                              alpha = 0.05,
                              method = "score")
 spi_tree_bonf <- semtree(

@@ -8,10 +8,11 @@ semtreeApplyWrapper <- function(data,
                                 with.error.handler = TRUE,
                                 predictors,
                                 constraints,
+                                logfile = FALSE,
                                 ...)
 {
   if (!is.na(seed)) {
-    cat("Set seed ", seed, " for tree in forest\n")
+    #ui_info("Setting seed ", seed, " for tree in forest\n")
     set.seed(seed)
   }
   
@@ -35,8 +36,17 @@ semtreeApplyWrapper <- function(data,
       
     }, error = function(err) {
       errmsg <- paste(date(), paste(err), paste(traceback()), sep = "\n")
+      if (isFALSE(logfile)) {
+        ui_error(errmsg)
+      } else {
+        if (is(logfile, "character"))
+          { write(errmsg, file = logfile, append = TRUE) }
+        else
+        {  ui_error(errmsg) }
+      }
       
-      write(errmsg, file = "error.log", append = TRUE)
+      
+      #
       return(NULL)
     })
     

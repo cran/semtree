@@ -2,7 +2,6 @@
 % Please edit documentation in R/semtree.R
 \name{semtree}
 \alias{semtree}
-\alias{plot.semtree}
 \alias{print.semtree}
 \alias{summary.semtree}
 \alias{toLatex.semtree}
@@ -21,81 +20,109 @@ semtree(
 \arguments{
 \item{model}{A template model specification from \pkg{OpenMx} using
 the \code{\link[OpenMx]{mxModel}} function or a \pkg{lavaan} model
-using the \code{\link[lavaan]{lavaan}} function with option fit=FALSE).
+using the \code{\link[lavaan]{lavaan}} function with option do.fit=FALSE).
 Model must be syntactically correct within the framework chosen, and
 converge to a solution.}
 
-\item{data}{Data.frame used in the model creation using
-\code{\link[OpenMx]{mxModel}} or \code{\link[lavaan]{lavaan}} are input here. Order
-of modeled variables and predictors is not important when providing a
-dataset to \code{semtree}.}
+\item{data}{A \code{data.frame} used for growing the tree. The order
+of manifest variables and predictors is not important when providing a
+dataset to \code{semtree}. Use the argument 'predictors' to explicitly
+specify which variables should be considered as split candidates.}
 
-\item{control}{\code{\link{semtree}} model specifications from
-\code{\link{semtree.control}} are input here. Any changes from the default
-setting can be specified here.}
+\item{control}{A \code{\link{semtree_control}} object contains all hyper-parameters that govern the splitting procedure.}
 
 \item{constraints}{A \code{\link{semtree.constraints}} object setting model
 parameters as constrained from the beginning of the \code{semtree}
-computation. This includes options to globally or locally set equality
-constraints and to specify focus parameters (i.e., parameter subsets that
+computation. This includes the specification of focus parameters (i.e., parameter subsets that
 exclusively go into the function evaluating splits). Also, options for
 measurement invariance testing in trees are included.}
 
-\item{predictors}{A vector of variable names matching variable names in
-dataset. If NULL (default) all variables that are in dataset and not part of
-the model are potential predictors. Optional function input to select a
-subset of the unmodeled variables to use as predictors in the \code{semtree}
-function.}
+\item{predictors}{A vector of variable names matching variable names in the
+data set. If NULL (default) all variables that are in data set and not part of
+the model are potential predictors.}
 
-\item{\dots}{Optional arguments passed to the tree growing function.}
+\item{\dots}{Optional arguments.}
 }
 \value{
-A \code{semtree} object is created which can be examined with
+A \code{semtree} object. This can be further examined with
 \code{summary}, \code{plot}, and \code{print}.
 }
 \description{
-Structural equation model (SEM) trees are a combination of SEM and decision
-trees (also known as classification and regression trees or recursive
-partitioning). SEM trees hierarchically split empirical data into
-homogeneous groups sharing similar data patterns with respect to a SEM by
-recursively selecting optimal predictors of these differences from a
-potentially large set of predictors.
+Structural equation model (SEM) trees combine SEM with decision-trees (a paradigm also known as
+recursive partitioning).
 }
 \details{
+Core idea:
+Instead of assuming that one SEM fits all individuals equally well, SEM Trees recursively split the sample into subgroups based on covariates (e.g., age, gender, SES) such that model parameters differ between subgroups.
+This results in a tree where each node contains an SEM, revealing heterogeneity in model structure or parameters across groups.
+
+The package supports model specification in lavaan and OpenMx.
+
+
 Calling \code{semtree} with an \code{\link[OpenMx]{mxModel}} or
-\code{\link[lavaan]{lavaan}} model creates a tree that recursively
-partitions a dataset such that the partitions maximally differ with respect
-to the model-predicted distributions. Each resulting subgroup (represented
-as a leaf in the tree) is represented by a SEM with a distinct set of
-parameter estimates.
+\code{\link[lavaan]{lavaan}} model fits the template model to the entire data set and
+then recurses over the following steps until no further meaningful partition
+into sub groups is found:
+\enumerate{
+  \item Fit the model on the current node's data and compute model fit.
+  \item For each predictor, find the split point that best 
+ improves model fit --  this is either done by likelihood ratio tests or
+ score-based tests as determined in the   \code{\link{semtree.control}}.
+  \item Select the best-performing predictor/split combination unless
+  a stopping rule applies, e.g., split is not significant given a
+  significance criterion (\code{alpha}), there are too few observations in
+  a node (\code{min.N}, \code{min.bucket}, a maximum depth is reached, \code{max.depth}, or a
+  custom stopping rule applies.
+  \item Continue the procedure independently on each resulting sub group
+}
 
-Predictors  can take on any form for the splitting
-algorithm to function (categorical, ordered categories, continuous). Care
-must be taken in choosing how many predictors to include in analyses because
-as the number of categories grows for unordered categorical variables, the
-number of multigroup comparisons increases exponentially for unordered
-categories.
+Predictors can be categorical (ordered or unordered) or continuous. When
+using unordered categorical predictors with many levels, the number of
+candidate partitions grows quickly, so limiting the predictor set can reduce
+computation and the number of multiple comparisons.
 
-Currently available evaluation methods for assessing partitions:
+Splitting quality can be evaluated with three built-in strategies:
 
-1. "naive" selection method compares all possible split values to one
-another over all predictors included in the dataset.
+1. "naive" selection compares all possible split values across all
+predictors and chooses the best overall improvement.
 
-2. "fair" selection uses a two step procedure for analyzing split values on
-predictors at each node of the tree. The first phase uses half of the sample
-to examine the model improvement for each split value on each predictor, and
-retains the the value that presents the largest improvement for each
-predictor. The second phase then evaluates these best split points for each
-predictor on the second half of the sample. The best improvement for the c
-splits tested on c predictors is selected for the node and the dataset is
-split from this node for further testing.
+2. "fair" selection uses a two-step procedure at each node: a first phase on
+half the sample identifies the best split value per predictor, and a second
+phase on the remaining data picks the most promising predictor among those
+candidates.
 
-3. "score" uses score-based test statistics. These statistics are much
-faster than the classic SEM tree approach while having favorable
-statistical properties.
+3. "score" relies on score-based statistics that provide faster evaluations
+while retaining favorable statistical properties for detecting parameter
+instabilities.
 
-All other parameters controlling the tree growing process are available
-through a separate \code{\link{semtree.control}} object.
+All other parameters controlling the tree growing process are adjusted
+in the \code{\link{semtree.control}} object.
+
+Use \code{\link{plot.semtree}} to plot a SEM tree. Use \code{\link{summary.semtree}}
+to get a summary.
+
+In order to get robust estimates of the importance of predictors,
+consider growing a \code{\link{semforest}}
+}
+\examples{
+{
+
+model <- lavaan::lavaan("bwt~~bwt; bwt~1")
+ctrl <- semtree_control(method="score", 
+ max.depth = 2, alpha = 0.01)
+bw <- with(MASS::birthwt, {
+ ui <- factor(ui, labels=c("no","yes"))
+ ht <- factor(ht, labels=c("no","yes"))
+ smoke <- factor(smoke, labels=c("no","yes"))
+ data.frame( bwt, uterine_irritability=ui, 
+ hypertension=ht, smoke, num_premature_labours=ptl, 
+ physician_visits=ftv )
+})
+
+tree <- semtree(model = model, data = bw, control = ctrl)
+plot(tree)
+}
+
 }
 \references{
 Brandmaier, A.M., Oertzen, T. v., McArdle, J.J., & Lindenberger, U. (2013). Structural equation model trees. \emph{Psychological Methods}, 18(1), 71-86.

@@ -1,6 +1,6 @@
 #' SEM Tree Control Object
 #' 
-#' A \code{semtree.control} object contains parameters that determine the tree
+#' A \code{semtree_control} object contains parameters that determine the tree
 #' growing process. These parameters include choices of different split
 #' candidate selection procedures and hyperparameters of those. Calling the
 #' constructor without parameters creates a default control object. A number of
@@ -18,30 +18,29 @@
 #' 
 #' 
 #' @aliases semtree.control print.semtree.control semtree_control
-#' @param method Default: 'naive'. One out of
-#' \code{c("score","fair","naive")} for either an unbiased two-step
-#' selection algorithm,  a naive take-the-best, or a
-#' score-based testing scheme.
-#' @param min.N Default: 10. Minimum sample size per a node, used to determine
-#' whether to continue splitting a tree or establish a terminal node.
-#' @param max.depth Default: NA. Maximum levels per a branch. Parameter for
+#' @param method Default: 'naive'. One of
+#' \code{c("score","fair","naive")} for a score-based testing
+#' scheme, an unbiased multi-step selection algorithm, or a naive
+#' take-the-best strategy.
+#' @param min.N Integer. Default: `NULL` heuristically selects this number based on the number of parameters in the model. Minimum sample size per
+#' node used to determine whether splitting can continue. It is recommended to set `min.N` explicitly.
+#' @param max.depth Integer. Default: NA. Maximum levels per a branch. Parameter for
 #' limiting tree growth.
-#' @param alpha Default: 0.05. Significance level for splitting at a given
+#' @param alpha Numeric. Default: 0.05. Significance level for splitting at a given
 #' node.
-#' @param alpha.invariance Default: NA. Significance level for invariance
+#' @param alpha.invariance Numeric. alpha.invariance Default: NA. Significance level for invariance
 #' tests. If NA, the value of alpha is used.
-#' @param folds Default: 5. Defines the number of folds for the \code{"cv"}
-#' method.
 #' @param exclude.heywood Default: TRUE. Reports whether there is an
 #' identification problem in the covariance structure of an SEM tested.
-#' @param progress.bar Default: NA. Option to disable the progress bar for tree
-#' growth.
-#' @param verbose Default: FALSE. Option to turn on or off \emph{all} model
+#' @param progress.bar Boolean. Default: TRUE. Option to enable or disable the progress
+#' bar for tree growth.
+#' @param verbose Boolean. Default: FALSE. Option to turn on or off \emph{all} model
 #' messages during tree growth.
-#' @param bonferroni Default: FALSE. Correct for multiple tests with Bonferroni
+#' @param bonferroni Boolean. Default: FALSE. Correct for multiple tests with Bonferroni
 #' type correction. p-values are adjusted for the number of variables tested.
-#' @param seed Default: NA. Set a random number seed for repeating random fold
-#' generation in tree analysis.
+#' @param seed Default: `NA`. Set a random-number seed to make randomized parts
+#' of tree analysis reproducible (for example, in fair splitting or subsampling
+#' procedures).
 #' @param custom.stopping.rule Default: NA. Otherwise, this can be a boolean
 #' function with a custom stopping rule for tree growing.
 #' @param exclude.code Default: NA. NPSOL error code for exclusion from model
@@ -49,20 +48,21 @@
 #' fitting are retained.
 #' @param mtry Default: NA. Number of sample columns to use in SEMforest
 #' analysis.
-#' @param report.level Default: 0. Values up to 99 can be used to increase the
-#' number of onscreen reports for semtree analysis.
-#' @param use.all Treatment of missing variables. By default, missing values
+#' @param report.level Integer. Default: 0. Values up to 99 increase console reporting
+#' detail during tree growth and can help diagnose fitting or split-selection
+#' issues. This is rather appropriate for debugging than for end users.
+#' @param use.all Boolean. Treatment of missing variables. By default, missing values
 #' stay in a decision node. If TRUE, cases are distributed according to a
 #' maximum likelihood principle to the child nodes.
-#' @param linear If TRUE (default), the structural equation model is assumed to
+#' @param linear Boolean. If TRUE (default), the structural equation model is assumed to
 #' not contain any nonlinear parameter constraints and scores are computed
 #' analytically, resulting in a shorter runtime. Only relevant for models fitted
 #' with OpenMx.
-#' @param min.bucket Minimum bucket size. This is the minimum size any node
+#' @param min.bucket Integer. Minimum bucket size. This is the minimum size any node
 #' must have, such that a given split is considered valid. Minimum bucket size
 #' is a lower bound to the sample size in the terminal nodes of a tree.
 #' @param missing Missing value treatment. Default is ignore
-#' @param use.maxlr Use MaxLR statistic for split point selection (as proposed by Arnold et al., 2021). This corrects the bias in the LR statistics incurred by testing multiple split points within one variable.
+#' @param use.maxlr Boolean. Use MaxLR statistic for split point selection (as proposed by Arnold et al., 2021). This corrects the bias in the LR statistics incurred by testing multiple split points within one variable.
 #' @param strucchange.from Strucchange argument. See their package
 #' documentation.
 #' @param strucchange.to Strucchange argument. See their package documentation.
@@ -72,18 +72,24 @@
 #' provided to \code{\link{semtree}}.
 #' @param ctsem_sd If FALSE (default) no standard errors of CT model parameters
 #' are computed. Requesting standard errors increases runtime. 
-#' @param loglik  Character. Algorithm to compute log likelihood. The 'default' algorithm 
-#' depends on the chosen SEM package. It is 'mvn' for lavaan and 'model' for all
-#' other packages. 'model'refers to a model-based computation. 
-#' This is preferable because it is more general. As an alternative, 'mvn' computes 
-#' the log likelihood based on the
+#' @param loglik  Character.Character. Algorithm to compute log likelihood. `"default"`
+#' depends on the chosen SEM package: `"mvn"` for lavaan and `"model"` for
+#' all other packages. `"model"` refers to model-based computation and is more
+#' general. `"mvn"` computes likelihood from the multivariate normal density
+#' using model-implied means and covariance matrices.
 #' multivariate normal density and the model-implied mean and covariance matrix.
+#' @param check.convergence Boolean. Should convergence be checked when growing a tree. Default: TRUE
+#' @param chunk.random.samples Integer. Experimental feature. Not for productive use. Controlling split-point subsampling for
+#' `method = "naive"`. `0` (default) evaluates all eligible split points.
+#' Values `> 0` evaluate random chunks of split points, which can speed up tree
+#' growth on very large datasets at the cost of a less exhaustive search.
+#' @param num_surrogates Integer. Experimental feature. Not for productive use. Number of surrogates for surrogate splitting
 #' @return A control object containing a list of the above parameters.
 #' @author Andreas M. Brandmaier, John J. Prindle, Manuel Arnold
 #' @seealso \code{\link{semtree}}
 #' @references Brandmaier, A.M., Oertzen, T. v., McArdle, J.J., & Lindenberger,
 #' U. (2013). Structural equation model trees. \emph{Psychological Methods},
-#' 18(1), 71-86.
+#' 18(1), 71--86.
 #' @references 
 #' Arnold, M., Voelkle, M. C., & Brandmaier, A. M. (2021). Score-guided structural equation model trees. \emph{Frontiers in Psychology}, 11, Article 564403. https://doi.org/10.3389/fpsyg.2020.564403
 
@@ -91,23 +97,22 @@
 #' 
 #' 
 #' 	# create a control object with an alpha level of 1%
-#' 	my.control <- semtree.control(alpha=0.01)
+#' 	my_control <- semtree_control(alpha=0.01)
 #' 
 #' 	# set the minimum number of cases per node to ten
-#' 	my.control$min.N <- 10
+#' 	my_control$min.N <- 10
 #' 	
 #' 	# print contents of the control object
-#' 	print(my.control)
+#' 	print(my_control)
 #' 
 #' 
 #' @export
-semtree.control <-
+semtree_control <-
   function(method = c("naive","score","fair","fair3"),
            min.N = NULL,
            max.depth = NA,
            alpha = .05,
            alpha.invariance = NA,
-           folds = 5,
            exclude.heywood = TRUE,
            progress.bar = TRUE,
            verbose = FALSE,
@@ -118,9 +123,6 @@ semtree.control <-
            mtry = NA,
            report.level = 0,
            exclude.code = NA,
-           #score.tests = list(nominal = 'LMuo',  # currently only LMuo, maxLMo
-           #                   ordinal = 'maxLMo', # and maxLM are available
-           #                   metric = 'maxLM'),
            linear = TRUE,
            min.bucket = NULL,
            missing = 'ignore',
@@ -130,7 +132,10 @@ semtree.control <-
            strucchange.nrep = 50000,
            refit = TRUE,
            ctsem_sd = FALSE,
-           loglik = c("default", "model", "mvn"))
+           loglik = c("default", "model", "mvn"),
+           check.convergence = TRUE,
+           chunk.random.samples = 0,
+           num_surrogates = 0)
   {
     options <- list()
     # verbose output during generation of SEMTree
@@ -138,10 +143,6 @@ semtree.control <-
     # For OpenMx models: Is the model linear?
     ### Global Invariant parameters are currently not working with the speed up
     options$linear <- linear
-    # number of cross validation folds
-    options$num.folds <- folds
-    # individual CV folds for data under missingess (should be no option in the long run)
-    #options$individual.cv.folds <- TRUE
     # exclude heywood cases from further evaluation
     options$exclude.heywood <- exclude.heywood
     # minimum number of cases for SEM evaluation
@@ -196,13 +197,23 @@ semtree.control <-
     options$ctsem_sd <- ctsem_sd
     # algorithm to compute log likelihood
     options$loglik <- match.arg(loglik)
+    # check convergence during tree growth
+    options$check.convergence = check.convergence
+    # should split points in naive splitting be selected from random subsets?
+    options$chunk.random.samples =  chunk.random.samples
+    # number of surrogates
+    options$num_surrogates = num_surrogates
     
     class(options) <- "semtree.control"
     
     return(options)
   }
 
+#' deprecated since version 0.10.0
+#' @param \dots Arguments passed to the control object. Please see \link{\code{semtree_control}}
+#' @noRd
 #' @export
-semtree_control <- function(...) {
-  semtree.control(...)
+semtree.control <- function(...) {
+  warning("Calling semtree.control() is deprecated! Please use semtree_control() instead.")
+  semtree_control(...)
 }

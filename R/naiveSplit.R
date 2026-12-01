@@ -160,8 +160,6 @@ naiveSplit <-
             for (i in 2:(length(val.sets))) {
               LL.temp <- c()
               # subset data for chosen value and store LL
-              # cond1 <- as.numeric(as.character(mydata[,cur_col])) > (val.sets[i]+val.sets[(i-1)])/2
-              # cond2 <- as.numeric(as.character(mydata[,cur_col])) < (val.sets[i]+val.sets[(i-1)])/2
 
               cond1 <- mydata[, cur_col] > val.sets[i - 1]
               cond2 <- mydata[, cur_col] <= val.sets[i - 1]
@@ -210,6 +208,10 @@ naiveSplit <-
         var.type <- .SCALE_METRIC
         v <- as.numeric(mydata[, cur_col])
         val.sets <- sort(unique(v))
+        
+        if (control$chunk.random.samples != 0) {
+          val.sets <- sample_from_chunks( val.sets, control$chunk.random.samples )
+        } 
 
         if (length(val.sets) > 1) {
           for (i in 2:(length(val.sets))) {
@@ -246,7 +248,6 @@ naiveSplit <-
 
             LL.return <-
               fitSubmodels(model, subset1, subset2, control, invariance = NULL)
-            # cat("LLreturn:",LL.return," and value split at:",(val.sets[i]+val.sets[(i-1)])/2,"\n")
             if (!is.na(LL.return)) {
               LL.within <- cbind(LL.within, (LL.baseline - LL.return))
               within.split <-
@@ -324,10 +325,10 @@ naiveSplit <-
     }
 
     if (control$verbose & control$report.level == 99) {
-      cat("LL.within:", paste0(LL.within, collapse = ","), "\n")
-      cat("LL.max: ", paste0(LL.max, collapse = ","), "\n")
-      cat("within.split: ", paste0(within.split, collapse = ","), "\n")
-      cat("split max", split.max, "\n")
+      ui_verbose("LL.within:", paste0(LL.within, collapse = ","), "\n")
+      ui_verbose("LL.max: ", paste0(LL.max, collapse = ","), "\n")
+      ui_verbose("within.split: ", paste0(within.split, collapse = ","), "\n")
+      ui_verbose("split max", split.max, "\n")
     }
 
     # count the number of variables tested

@@ -1,13 +1,38 @@
+#' Plot a SEM Tree
+#'
+#' Plot the structure of a SEM tree and parameter estimates in its terminal nodes.
+#'
+#' @method plot semtree
+#' @param x A \code{\link{semtree}} object.
+#' @param type Tree layout type passed to \code{\link[rpart.plot]{prp}}. Default is 2.
+#' @param no.plot If TRUE, return the converted \code{rpart} object without drawing a plot.
+#' @param show.nonconvergence If TRUE, mark terminal nodes whose models did not converge.
+#' @param filter.parameters Character vector of parameter names to display in terminal nodes. If NULL, display all parameters. An error is raised if no names match a node's model parameters.
+#' @param ... Additional arguments passed to \code{\link[rpart.plot]{prp}}.
+#' @return If \code{no.plot = TRUE}, an \code{rpart} object representing the tree. Otherwise, the result of \code{\link[rpart.plot]{prp}} is returned invisibly and a plot is drawn.
+#' @seealso \code{\link{semtree}}, \code{\link{plotTreeStructure}},
+#'   \code{\link[rpart.plot]{prp}}
+#' @examples
+#' data(lgcm)
+#' model <- lavaan::lavaan("o1 ~ mu*1; o1 ~~ v*o1", data = lgcm)
+#' tree <- semtree(model, data = lgcm, predictors = "training",
+#'                 control = semtree_control(max.depth = 1))
+#' plot(tree)
+#' plot(tree, filter.parameters = "mu")
+#'
 #' @exportS3Method plot semtree
 plot.semtree <- function(x,
                          type = 2,
                          no.plot = FALSE,
+                         show.nonconvergence = FALSE,
+                         filter.parameters = NULL,
                          ...) {
-  if (is.null(x)) {
-    cat("Argument is not a SEM tree!")
+  if (is.null(x) || !inherits(x,"semtree")) {
+    ui_error("Argument is not a SEM tree!")
 
     return(NULL)
   }
+
 
   tree <- x
 
@@ -23,12 +48,42 @@ plot.semtree <- function(x,
     num <- num + level
 
     data <- c()
-
-    # var   n  wt dev yval complexity ncompete nsurrogate
-    if (x$caption == "TERMINAL") {
+      
       #
       # create a data row for a terminal node
       #
+      
+      # delete duplicate paramters in lavaan model with equality constraints
+      if (inherits(x$model, "lavaan")) {
+        unique_params <- !duplicated(names(x$params))
+        param_names <- names(x$params)[unique_params]
+        param_values <- round(x$params[unique_params], digits = 3)
+      } else {
+        param_names <- x$param_names
+        param_values <- round(x$params, digits = 3)
+      }
+    
+    if (!is.null(filter.parameters)) {
+      mtchs <-  param_names %in% filter.parameters 
+      if (all(mtchs==FALSE)) {
+        stop("No filter.parameter matched a parameter in the model") 
+      } else {
+        param_names <- param_names[mtchs]
+        param_values <- param_values[mtchs]
+      }
+    }
+    
+    # var   n  wt dev yval complexity ncompete nsurrogate
+    if (x$caption == "TERMINAL") {
+      leaf_text <-  paste(paste(
+        param_names, "=", param_values
+      ), collapse = "\n")
+      
+      if (show.nonconvergence) {
+        convergence_message <- ifelse(hasConverged(x$model),"","* NOT CONVERGED *\n")
+        leaf_text <- paste(convergence_message, leaf_text)
+      }
+      
       row <-
         c(
           "<leaf>",
@@ -40,9 +95,7 @@ plot.semtree <- function(x,
           0,
           0,
           num,
-          paste(paste(
-            x$param_names, "=", round(x$params, 3)
-          ), collapse = "\n"),
+         leaf_text,
           ""
         )
       data <- rbind(data, row)

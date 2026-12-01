@@ -2,6 +2,10 @@ skip_on_cran()
 
 library(lavaan)
 library(semtree)
+
+test_that("Trees have exactly one split and first split is identical across methods and correct",
+          {
+            
 set.seed(2345)
 
 n = 200
@@ -19,19 +23,18 @@ model = "x ~~ x; x~mu*0"
 fitted_model <- lavaan(model, df)
 
 
-tree_fair = semtree(fitted_model, df, control=semtree.control(method="fair"))
-tree_score = semtree(fitted_model, df, control=semtree.control(method="score"))
-tree_naive = semtree(fitted_model, df, control=semtree.control(method="naive"))
+tree_fair = semtree(fitted_model, df, control=semtree_control(method="fair"))
+tree_score = semtree(fitted_model, df, control=semtree_control(method="score"))
+tree_naive = semtree(fitted_model, df, control=semtree_control(method="naive"))
 
 plot(tree_score)
 plot(tree_naive)
 plot(tree_fair)
 
-test_that("first split is identical across methods and correct",
-          {
-            expect_true(getDepth(tree_score)==2)
-            expect_true(getDepth(tree_fair)==2)
-            expect_true(getDepth(tree_naive)==2)
+
+            expect_true(getDepth(tree_score)==1)
+            expect_true(getDepth(tree_fair)==1)
+            expect_true(getDepth(tree_naive)==1)
             expect_true(all(tree_fair$rule$value== tree_naive$rule$value))
             expect_true(all(tree_fair$rule$value== tree_score$rule$value))
             expect_true(tree_naive$rule$value=="green")

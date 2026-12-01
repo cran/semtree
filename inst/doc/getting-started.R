@@ -14,22 +14,23 @@ N <- 1000
 M <- 5
 icept <- rnorm(N, 10, sd = 4)
 slope <- rnorm(N, 3, sd = 1.2)
-p1 <- sample(c(0, 1), size = N, replace = TRUE)
+ses <- factor(sample(c("low", "high"), size = N, replace = TRUE))
+preschool_quality <- sample(c(1:5), N, TRUE)
 loadings <- 0:4
 x <-
-  (slope + p1 * 5) %*% t(loadings) + 
-  matrix(rep(icept, each = M), byrow = TRUE, ncol = M) + 
+  (slope + as.numeric(ses) * 5) %*% t(loadings) + 
+  matrix(rep(icept+preschool_quality+as.numeric(ses), each = M), byrow = TRUE, ncol = M) + 
   rnorm(N * M, sd = .08)
-growth.data <- data.frame(x, factor(p1))
-names(growth.data) <- c(paste0("X", 1:M), "P1")
+growth_data <- data.frame(x, factor(ses), ordered(preschool_quality))
+names(growth_data) <- c(paste0("X", 1:M), "SES","Preschool Quality")
 
 ## -----------------------------------------------------------------------------
-manifests <- names(growth.data)[1:5]
+manifests <- names(growth_data)[1:5]
 growthCurveModel <- mxModel("Linear Growth Curve Model Path Specification",
     type="RAM",
        manifestVars=manifests,
     latentVars=c("intercept","slope"),
-    mxData(growth.data, type="raw"),
+    mxData(growth_data, type="raw"),
     # residual variances
     mxPath(
         from=manifests,
@@ -87,8 +88,29 @@ growthCurveModel <- mxRun(growthCurveModel)
 
 ## ----message=FALSE,warning=FALSE,results="hide"-------------------------------
 tree <- semtree(model = growthCurveModel, 
-                data = growth.data)
+                data = growth_data)
 
 ## -----------------------------------------------------------------------------
+plot(tree)
+
+## -----------------------------------------------------------------------------
+knitr::kable(
+  toTable(tree)
+)
+
+## -----------------------------------------------------------------------------
+plot( prune(tree, max.depth=1))
+
+## -----------------------------------------------------------------------------
+tree_control = semtree_control(alpha = 0.01,
+                          min.N = 25,
+                          max.depth = 5,
+                          bonferroni = TRUE)
+
+## -----------------------------------------------------------------------------
+tree <- semtree(model = growthCurveModel, 
+                data = growth_data,
+                control = tree_control)
+
 plot(tree)
 

@@ -2,7 +2,12 @@
 # alternative estimator
 # of variable importance with focus parameter
 #
-# 
+# @param tree A SEM tree
+# @param data A data.frame
+# @param cov.name Character. Name of a predictor for which variable importance is estimated
+# @param constraints
+#
+# @return Numeric
 #
 varimpFocus <- function(tree, data, cov.name, constraints = NULL)
 {
@@ -32,10 +37,11 @@ varimpFocus <- function(tree, data, cov.name, constraints = NULL)
   ids <-
     cbind(traverse(tree, oob.data), traverse(tree, oob.data.permuted))
   colnames(ids) <- c("Original", "Permuted")
-  
+
   # compute loss in fit from original to joint model
   total <- 0
   num.failed <- 0
+  num.evaluated <- 0
   
   unique.pairs <- unique(ids)
   
@@ -75,14 +81,20 @@ varimpFocus <- function(tree, data, cov.name, constraints = NULL)
       temp_model <- omxSetParameters(original.node$model, labels = focus_parameter_names,values = focus_parameter_values)
     
     } else if (getModelType(resampled.node$model) == "lavaan") {
-      
+
       temp_model <- original.node$model
-      ids <- temp_model@ParTable$label == focus_parameter_names
-      if (!any(ids)) ui_fail("Error with focus parameter specification!")
+      fids <- temp_model@ParTable$label == focus_parameter_names
+      if (!any(fids)) ui_fail("Error with focus parameter specification!")
       
-      focus_parameter_values <- resampled.node$model@parTable$est[ids]
+      focus_parameter_values <- resampled.node$model@ParTable$est[fids]
       
-      temp_model@parTable$est[ids] <- focus_parameter_values
+      # set the focus parameter estimates from resampled model to original model
+      temp_model@ParTable$est[fids] <- focus_parameter_values
+      
+      # enforce model-based recomputation of likelihood
+      # because model-implied matrices are not recomputed by
+      # this hack above
+      loglik = "model"
       
     } else {
       ui_fail("Focus variable importance not implemented for this type of model.")
@@ -90,10 +102,17 @@ varimpFocus <- function(tree, data, cov.name, constraints = NULL)
     
     # re-evaluate data likelihood (NA if fit job exits)
     ll.focus <- NA
-    try({ll.focus <- evaluateDataLikelihood(temp_model, oob.data[data.rows, , drop = FALSE], loglik=loglik)})
+    ll.diff <- NA
+    try({
+      ll.focus <- evaluateDataLikelihood(temp_model, oob.data[data.rows, , drop = FALSE], loglik=loglik)
+      ll.diff <- ll.focus - ll.baseline
+    })
+    if (is.na(ll.focus)) num.failed <- num.failed + 1
     
-    ll.diff <- ll.focus - ll.baseline
+    
     # ------------------------ 8< -------------
+    
+    num.evaluated <- num.evaluated + 1
     
     # sum of loss of fit
     total <- total + ll.diff
@@ -105,11 +124,11 @@ varimpFocus <- function(tree, data, cov.name, constraints = NULL)
     num.total <- nrow(ids)
     percentage <- round(num.failed / num.total * 100)
     ui_warn(
-      "Warning. A total of ",
-      num.failed,
-      " joint models could not be evaluated. Importance values are possibly biased."
+      "A total of ",
+      num.failed, " out of ", num.evaluated, 
+      " joint models could not be evaluated due to model fit errors for covariate ",cov.name, " in tree",tree$name ,"."
     )
   }
   
-  return(total)
+  return(list(ll.diff=total,num.failed=num.failed))
 }

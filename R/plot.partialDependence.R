@@ -1,3 +1,4 @@
+
 plot_partialDependence <-
   function(x,
            parameter = NULL,
@@ -5,6 +6,12 @@ plot_partialDependence <-
            xlab = NULL,
            ylab = NULL,
            ...) {
+  
+    # TODO: is this fixed with the rlang import above?  
+    # weird hack to stop CRAN from complaining about
+    # ggplot2 .data[[...]] argument
+    .data <- NULL
+    
     if (is.null(parameter)) {
       stop("Please specify argument 'parameter'!")
     }
@@ -25,7 +32,8 @@ plot_partialDependence <-
       if (!is_fac) {
         ggplot2::ggplot(
           x$samples,
-          ggplot2::aes_string(x = x$reference.var, y = parameter)
+          ggplot2::aes(x = .data[[x$reference.var]], 
+                       y = .data[[parameter]])
         ) +
           ggplot2::geom_line() +
           ggplot2::theme_light() +
@@ -33,10 +41,10 @@ plot_partialDependence <-
       } else {
         ggplot2::ggplot(
           x$samples,
-          ggplot2::aes_string(
-            x = x$reference.var,
-            y = parameter,
-            fill = x$reference.var
+          ggplot2::aes(
+            x = .data[[x$reference.var]],
+            y = .data[[parameter]],
+            fill = .data[[x$reference.var]]
           )
         ) +
           ggplot2::geom_bar(stat = "identity") +
@@ -58,8 +66,10 @@ plot_partialDependence <-
       if (!is_fac1) {
         gp <- ggplot2::ggplot(
           x$samples,
-          ggplot2::aes_string(x = x$reference.var[1], y = parameter)
-        ) +
+          ggplot2::aes(
+            x = .data[[x$reference.var[1]]],
+            y = .data[[parameter]]
+          )) +
           ggplot2::geom_line() +
           ggplot2::theme_light() +
           ggplot2::ggtitle("Partial Dependence Plot")

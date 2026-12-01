@@ -1,5 +1,7 @@
 #'
-#' Fit multigroup model for evaluating a candidate split
+#' Fit multigroup model for evaluating a candidate split. This function
+#' has the fundamental logic for fitting two-group models in 
+#' different variants
 #'
 #' @param model A model specification that is used as template for each of the two groups
 #' @param subset1 Dataset for the first group model
@@ -37,7 +39,7 @@ fitSubmodels <- function(model,
       return(NA)
     }
   }
-  #browser()
+
   
   if (is.null(invariance)) {
     if (inherits(model, "MxModel") || inherits(model, "MxRAMModel")) {
@@ -120,7 +122,8 @@ fitSubmodels <- function(model,
       
       # check subgroups for empty columns in modeled variables...
       modelcheck <- unlist(model@Data@ov.names)
-#      modelcheck <- names(model@data$observed)
+      # remove interaction terms that are created separately
+      modelcheck <- modelcheck[!grepl(":", modelcheck)]
       for (i in 1:length(modelcheck)) {
         if (is.nan(mean(subset1[, modelcheck[i]], na.rm = TRUE))) {
           if (control$verbose) {
@@ -150,7 +153,7 @@ fitSubmodels <- function(model,
       #if (control$verbose) {message("Evaluating Subset 1")}
       model1 <-
         try(suppressWarnings(eval(parse(
-          text = paste(
+          text = paste("lavaan::",
             model@Options$model.type,
             '(lavaan::parTable(model),data=subset1,missing=\'',
             model@Options$missing,
@@ -175,10 +178,9 @@ fitSubmodels <- function(model,
       
       LL.sum <- run1$LL
       #other groups are compared to the chosen value and LL stored
-      #if (control$verbose) {message("Evaluating Subset 2")}
       model2 <-
         try(suppressWarnings(eval(parse(
-          text = paste(
+          text = paste("lavaan::",
             model@Options$model.type,
             '(lavaan::parTable(model),data=subset2,missing=\'',
             model@Options$missing,
@@ -186,14 +188,13 @@ fitSubmodels <- function(model,
             sep = ""
           )
         ))), silent = T)
-      #model2 <- try(suppressWarnings(lavaan::lavaan(lavaan::parTable(model),data=subset2,model.type=model@Options$model.type,do.fit=FALSE)),silent=TRUE)
       if (is(model2, "try-error")) {
         if (control$verbose) {
           message(paste0("Error in fitting submodel  #2", model2))
         }
         return(NA)
       }
-      run2 <- safeRunAndEvaluate(model2, return.model = T)
+      run2 <- safeRunAndEvaluate(model2, return.model = TRUE)
       if (is.na(run2)[1]) {
         return(NA)
       }
@@ -302,9 +303,13 @@ fitSubmodels <- function(model,
         mxFitFunctionAlgebra('h12')
       )
       
-      sharedRun <- mxRun(sharedModel, silent = TRUE)
       
-      LL.sum <-  mxEval(h12, sharedRun)
+      sharedRun <- mxRun(sharedModel, silent = TRUE,suppressWarnings = TRUE)
+      
+      if (!checkModel(sharedRun, control))
+        LL.sum <- NA
+      else
+        LL.sum <-  mxEval(h12, sharedRun)
       
       if (return.models) {
         result <- c()
@@ -317,55 +322,15 @@ fitSubmodels <- function(model,
         return(LL.sum)
       }
       
-      #return(NA)
       
     } else if (inherits(model, "lavaan")) {
-      # invariance testing with lavaan
+ 
+      LL.sum <-  lav_multigroup(model, subset1, subset2, invariance)
       
-      joinset <- rbind(subset1, subset2)
-      grp <- c(rep(1, nrow(subset1)), rep(2, nrow(subset2)))
-      joinset <- cbind(joinset, grp)
-      names(joinset)[length(names(joinset))] <- "yc90wr3jdv9234jtt"
-      
-      # TODO - change user parameter labels!
-      jpart <- rbind(lavaan::partable(model), lavaan::partable(model))
-      pgrp <-
-        c(rep(1, nrow(lavaan::partable(model))), rep(2, nrow(lavaan::partable(model))))
-      jpart$group <- pgrp
-      jpart$block <- pgrp
-      
-      fit <-
-        lavaan::sem(jpart, data = joinset, group = "yc90wr3jdv9234jtt")
-      
-      #
-      # TODO: modify parTable and refit
-      #
-      ind <-
-        !(jpart$label %in% invariance) &
-        (jpart$label != "") & (1:length(jpart$label) <= dim(jpart)[1] / 2)
-      jpart$label[ind] <-
-        paste0("yc90wr3jdv9234jtt_", jpart$label[ind])
-      
-      modelrun <-
-        try(suppressWarnings(eval(parse(
-          text = paste(
-            model@Options$model.type,
-            '(lavaan::parTable(model),data=data,missing=\'',
-            model@Options$missing,
-            '\')',
-            sep = ""
-          )
-        ))), silent = T)
-      LL.sum <- -2 * lavaan::logLik(modelrun)
-      #   stop("Not yet implemented!")
+      # TODO: Add check model code ; call to checkModel()
       
       if (return.models) {
-        # result <- c()
-        # result$model1 <- sharedRun$group1
-        # result$model2 <- sharedRun$group2
-        # result$LL.sum <- LL.sum
-        stop("Not implemented for lavaan")
-        #	      return(result)
+        stop("Returning subgroup models is not implemented in lavaan")
       } else {
         return(LL.sum)
       }

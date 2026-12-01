@@ -1,3 +1,8 @@
+#' variable importance estimate for a SEM tree
+#' 
+#' @param strict Boolean. Strict (default) estimation means that only estimates are used if all involved submodels converged. Otherwise, partial estimates are used that are potentially downward biased
+#'
+#' @noRd
 varimpTree <- function(tree,
                        data,
                        var.names = NULL,
@@ -7,7 +12,8 @@ varimpTree <- function(tree,
                        method = "permutation",
                        conditional = FALSE,
                        constraints = NULL,
-                       loglik = "model") {
+                       loglik = "model",
+                       strict = TRUE) {
   # prune tree back to given level if "max.level" is specified
   if (!is.na(max.level)) {
     tree <- prune(tree, max.level)
@@ -25,6 +31,8 @@ varimpTree <- function(tree,
   treecovs <- getCovariatesFromTree(tree)
   
   # cycle through all covariates
+  oob.data.permuted <- oob.data
+
   for (cov.name in var.names) {
     if (verbose) {
       ui_message("- Testing ", cov.name, "\n")
@@ -40,13 +48,13 @@ varimpTree <- function(tree,
     } else {
       # permute variable with name "cov.name" in data and store result in "oob.data.permuted"
       permutation.idx <- which(cov.name == names(data$oob.data))
-      oob.data.permuted <- oob.data
-      
+
+      original.column <- oob.data.permuted[, permutation.idx]
+
       # random permutation
       if (!conditional) {
-        col.data <- oob.data.permuted[, permutation.idx]
         oob.data.permuted[, permutation.idx] <-
-          sample(col.data, length(col.data), replace = FALSE)
+          sample(original.column, length(original.column), replace = FALSE)
       } else {
         stop("Not yet implemented!")
         
@@ -72,25 +80,36 @@ varimpTree <- function(tree,
           evaluateTreeConditional(tree, list(oob.data.permuted, oob.data))$deviance
         ll.diff <- -ll.baseline + ll.permuted
       } else if (method == "permutationFocus") {
-        ll.diff <-
+        result <-
           varimpFocus(
             tree = tree,
             data = data,
             cov.name = cov.name,
             constraints = constraints
           )
+        ll.diff <- result$ll.diff
+        num.failed <- result$num.failed
+        
+        if (isTRUE(strict)) {
+          if (num.failed > 0 ) ll.diff <- NA
+        }
+        
+        
       } else {
         stop(paste("Error. Method is not implemented: ", method))
       }
-      
-      
+
+
       if (verbose) {
         ui_info(cov.name, "LL Difference", ll.diff, "\n")
       }
-      
+
       total[index] <- ll.diff
+
+      # restore original data for next permutation
+      oob.data.permuted[, permutation.idx] <- original.column
     }
-    
+
   }
   
   return(list(total = total, ll.baseline = ll.baseline))
